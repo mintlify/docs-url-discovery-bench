@@ -1,0 +1,7 @@
+jobs/
+.env
+.DS_Store
+snapshots/
+__pycache__/
+*.pyc
+.venv/
