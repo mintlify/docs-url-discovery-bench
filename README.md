@@ -8,8 +8,7 @@ whether content negotiation (markdown for agents) and `llms.txt` reduce wasted f
 ## Finding
 
 Across 20 Mintlify docs sites and two agents (Claude Code on Sonnet 5, Codex on GPT-5.5),
-serving an `llms.txt` index eliminates ~90%+ of 404s versus raw HTML. The main findig is that it's the index, not the markdown, that does it. Accuracy stays flat (~94–99%), so the story is efficiency,
-not success. Full numbers and significance in [`RESULTS.md`](RESULTS.md).
+serving an `llms.txt` index eliminates ~90%+ of 404s versus raw HTML. The main finding is that it's the index, not the markdown, that does it. Full numbers and significance are in [`RESULTS.md`](RESULTS.md).
 
 ## Arms
 
@@ -36,8 +35,10 @@ cd url-discovery-bench
 pip install -r requirements.txt   # requests, numpy, scipy
 ```
 
-Requires **Python 3.9+**. That's everything Tier 0 needs. Tiers 1 and 2 additionally need
-the `claude` and/or `codex` CLI installed and authenticated. Those are the agents under test.
+Requires **Python 3.9+**. That's everything Tier 0 needs, but Tiers 1 and 2 additionally need
+the [`claude`](https://docs.claude.com/en/docs/claude-code) (Claude Code) and/or
+[`codex`](https://github.com/openai/codex) (OpenAI Codex CLI) installed and authenticated.
+macOS/Linux only.
 
 ## Reproduce
 
