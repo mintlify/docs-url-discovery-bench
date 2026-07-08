@@ -8,37 +8,45 @@ whether content negotiation (markdown for agents) and `llms.txt` reduce wasted f
 ## Finding
 
 Across 20 Mintlify docs sites and two agents (Claude Code on Sonnet 5, Codex on GPT-5.5),
-serving an `llms.txt` index eliminates ~90%+ of 404s versus raw HTML, and it's the index,
-not the markdown, that does it. Accuracy stays flat (~94–99%), so the story is efficiency,
+serving an `llms.txt` index eliminates ~90%+ of 404s versus raw HTML. The main findig is that it's the index, not the markdown, that does it. Accuracy stays flat (~94–99%), so the story is efficiency,
 not success. Full numbers and significance in [`RESULTS.md`](RESULTS.md).
 
 ## Arms
 
 | Arm | Serving behavior |
 | --- | --- |
-| `html` | Raw HTML; `llms.txt` and `.md` paths return 404 |
-| `md` | Negotiated markdown with the llms.txt pointer stripped; `llms.txt` returns 404 |
-| `md-link` | Negotiated markdown with the llms.txt pointer (today's prod behavior) |
+| `html` | Raw HTML;|
+| `md` | Negotiated markdown|
+| `md-link` | Negotiated markdown with the llms.txt pointer|
 | `md-inline` | Negotiated markdown with the full llms.txt content inlined into every page |
 
 All arms serve identical content through a local proxy that rewrites the upstream origin to
-itself, so every agent fetch is observable and 404s are counted from proxy logs, not
-transcript parsing.
+itself, so every agent fetch is observable and 404s are counted from proxy logs.
 
 ## Metrics
 
 Per arm × agent: **404s per task**, fetches-to-success, tokens, wall time, and, when the
 dataset provides expected answers, URL accuracy.
 
+## Setup
+
+```bash
+git clone https://github.com/mintlify/url-discovery-bench
+cd url-discovery-bench
+pip install -r requirements.txt   # requests, numpy, scipy
+```
+
+Requires **Python 3.9+**. That's everything Tier 0 needs. Tiers 1 and 2 additionally need
+the `claude` and/or `codex` CLI installed and authenticated. Those are the agents under test.
+
 ## Reproduce
 
-### Tier 0: verify the findings (no API keys and instant)
+### Tier 0: verify the findings (no API keys, instant)
 
 The raw results of the full run ship in the repo, so every table and p-value is
 regenerable without re-running anything.
 
 ```bash
-pip install -r requirements.txt
 python analysis/stats.py data/full/results.jsonl   # aggregate table + site-clustered significance
 python -m url_discovery_bench.report data/full      # same aggregate table
 ```
@@ -57,7 +65,6 @@ python -m url_discovery_bench.run --dataset dataset/mysite.json --agents claude 
 python -m url_discovery_bench.report jobs/mysite
 ```
 
-Requires Python 3.9+ and the `claude` and/or `codex` CLI installed and authenticated.
 `--snapshot-mode record` measures against the live site while freezing every response to
 `snapshots/` so the run can later be replayed deterministically (`--snapshot-mode replay`).
 
@@ -97,23 +104,22 @@ Snapshots (~3 GB) and transcripts are gitignored; re-crawl with `python -m url_d
 ## Layout
 
 ```
-url_discovery_bench/
-  proxy.py          # serving proxy: 4 modes, origin rewrite, snapshot record/replay, JSONL log
-  runners.py        # headless claude (curl-only) + codex exec runners
-  audit.py          # contamination audit: external-host fetch detection
-  grade.py          # URL normalization + answer grading (expected optional)
-  run.py            # orchestrator: task x arm x agent x attempt, one proxy per attempt
-  report.py         # per-arm aggregate table
-  snapshot.py       # snapshot read/write + live fetch
-  snapshot_crawl.py # crawl a site's pages into snapshots/
-  probe.py          # check whether a site negotiates markdown + serves llms.txt
-analysis/stats.py   # aggregate + site-clustered paired significance (Wilcoxon + paired t)
-dataset/            # sites + question -> expected-path ground truth; example.json is a template
-data/full/          # committed raw results of the full run (results.jsonl)
-jobs/               # run outputs (gitignored): results.jsonl, proxy logs, transcripts
+url_discovery_bench/proxy.py          # serving proxy: 4 modes, origin rewrite, snapshot record/replay, JSONL log
+url_discovery_bench/runners.py        # headless claude (curl-only) + codex exec runners
+url_discovery_bench/audit.py          # contamination audit: external-host fetch detection
+url_discovery_bench/grade.py          # URL normalization + answer grading (expected optional)
+url_discovery_bench/run.py            # orchestrator: task x arm x agent x attempt, one proxy per attempt
+url_discovery_bench/report.py         # per-arm aggregate table
+url_discovery_bench/snapshot.py       # snapshot read/write + live fetch
+url_discovery_bench/snapshot_crawl.py # crawl a site's pages into snapshots/
+url_discovery_bench/probe.py          # check whether a site negotiates markdown + serves llms.txt
+analysis/stats.py     # aggregate + site-clustered paired significance (Wilcoxon + paired t)
+dataset/              # sites + question -> expected-path ground truth; example.json is a template
+data/full/            # committed raw results of the full run (results.jsonl)
+jobs/                 # run outputs (gitignored): results.jsonl, proxy logs, transcripts
 ```
 
-## Validity notes
+## Notes
 
 - Web search and non-curl tools are disabled; the prompt confines the agent to the proxy
   origin and transcripts are audited for external fetches. Answers pointing at any host
