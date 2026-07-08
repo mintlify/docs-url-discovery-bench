@@ -1,7 +1,7 @@
 # Results
 
 Two agents, Claude Code on claude-sonnet-5 and Codex CLI on
-gpt-5.5, each answered the same 100 questions across 20 verified-Mintlify sites, under all
+gpt-5.5, each answered the same 100 questions across 20 Mintlify sites, under all
 four serving formats, three times over: **2,400 attempts, n=300 per cell.** Everything ran
 through a local proxy in `record` mode, so the numbers reflect the live sites while every
 response was frozen to `snapshots/` for replay.
@@ -71,11 +71,10 @@ not the markdown" holds up even on the clean metric.
 
 ## Significance (site-clustered, n=20 paired)
 
-To rule out noise, we averaged each site down to one number per format and paired the arms
-across the 20 sites (the site is the unit of independence here). Wilcoxon signed-rank is the
-primary test, since the counts aren't normal, with a paired t as a backstop.
-
-**Raw 404s/task (wasted requests), the finding is unanimous:** every site improves with the index.
+- **The index wins on every site: 20/20, both agents.** Not an average hiding exceptions.
+- **The p-values bottom out** at 1.9e-6 (Wilcoxon), the lowest possible at n=20, which only happens when all 20 sites move the same way.
+- **Even the strict test holds:** adding just the llms.txt link to already-markdown pages is significant for both agents.
+- **Fetches drop significantly too,** on every comparison (Wilcoxon 3.8e-6 → 3.2e-3).
 
 | agent | contrast | Δ/task | sites improved | Wilcoxon p | paired-t p |
 | --- | --- | --- | --- | --- | --- |
@@ -84,10 +83,4 @@ primary test, since the counts aren't normal, with a paired t as a backstop.
 | codex | html → md-link | −3.18 | 20/20 | 1.9e-6 | 2.5e-5 |
 | codex | md → md-link (index only) | −1.90 | 20/20 | 1.9e-6 | 2.3e-4 |
 
-That 1.9e-6 is the floor for n=20, as it can only happen if all 20 sites move the same way,
-which they did. Even the strict comparison (just add the llms.txt link to pages that are
-already markdown) clears significance for both agents.
-
-**Fetches/task:** all contrasts significant on Wilcoxon (3.8e-6 → 3.2e-3). Codex's paired-t
-is borderline (html→md-link p=0.048, html→md-inline p=0.053) because the fetch outliers
-inflate variance, which is exactly why Wilcoxon is the primary here.
+*Method: each site collapsed to one number per format, then paired across the 20 sites; Wilcoxon signed-rank primary (counts aren't normal), paired t as backstop (borderline on Codex fetches, where outliers inflate variance).*

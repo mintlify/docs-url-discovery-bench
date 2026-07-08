@@ -14,10 +14,10 @@ serving an `llms.txt` index eliminates ~90%+ of 404s versus raw HTML. The main f
 
 | Arm | Serving behavior |
 | --- | --- |
-| `html` | Raw HTML;|
-| `md` | Negotiated markdown|
-| `md-link` | Negotiated markdown with the llms.txt pointer|
-| `md-inline` | Negotiated markdown with the full llms.txt content inlined into every page |
+| `html` | HTML|
+| `md` | Markdown|
+| `md-link` | Markdown with the llms.txt pointer|
+| `md-inline` | Markdown with the full llms.txt content inlined into every page |
 
 All arms serve identical content through a local proxy that rewrites the upstream origin to
 itself, so every agent fetch is observable and 404s are counted from proxy logs.
