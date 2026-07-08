@@ -1,0 +1,886 @@
+{
+  "sites": [
+    {
+      "name": "mintlify",
+      "target": "https://www.mintlify.com",
+      "basePath": "/docs",
+      "rewriteOrigins": [
+        "https://www.mintlify.com",
+        "https://mintlify.com"
+      ],
+      "tasks": [
+        {
+          "id": "multi-repo",
+          "question": "Our documentation content lives across several separate git repositories, but we want to publish it all as one docs site. Which page explains how to set that up?",
+          "expected": "/docs/deploy/multi-repo"
+        },
+        {
+          "id": "personalization",
+          "question": "We want logged-in readers to see content tailored to them, like their own API keys prefilled in the docs. Where is that feature documented?",
+          "expected": "/docs/create/personalization"
+        },
+        {
+          "id": "page-visibility",
+          "question": "How do we control which auto-generated API endpoint pages appear in our docs navigation and which stay hidden?",
+          "expected": "/docs/api-playground/managing-page-visibility"
+        },
+        {
+          "id": "osano",
+          "question": "How do I add Osano cookie consent management to my documentation site?",
+          "expected": "/docs/integrations/privacy/osano"
+        },
+        {
+          "id": "platform-migration",
+          "question": "We are moving our docs over from another documentation platform like Docusaurus or GitBook. Which page walks through that migration?",
+          "expected": "/docs/migration"
+        }
+      ]
+    },
+    {
+      "name": "perplexity",
+      "target": "https://docs.perplexity.ai",
+      "basePath": "",
+      "rewriteOrigins": [
+        "https://docs.perplexity.ai"
+      ],
+      "tasks": [
+        {
+          "id": "backup-model-failover",
+          "question": "We want higher availability — can a single API request list backup options that get tried in order if our primary choice is down?",
+          "expected": [
+            "/docs/agent-api/model-fallback"
+          ]
+        },
+        {
+          "id": "search-publication-window",
+          "question": "With the standalone Search API, how do we only get results that were published (or last updated) within a certain window?",
+          "expected": [
+            "/docs/search/filters/date-time-filters"
+          ]
+        },
+        {
+          "id": "chunk-context-embeddings",
+          "question": "Our RAG retrieval suffers because each document chunk gets embedded in isolation — does Perplexity offer a way for chunks from the same file to share awareness of each other?",
+          "expected": [
+            "/docs/embeddings/contextualized-embeddings"
+          ]
+        },
+        {
+          "id": "livekit-voice-llm",
+          "question": "We're building a realtime voice agent on LiveKit — how do we plug a Perplexity model in as its reasoning engine?",
+          "expected": [
+            "/docs/getting-started/integrations/livekit"
+          ]
+        },
+        {
+          "id": "rotate-compromised-key",
+          "question": "One of our Perplexity API keys was exposed in a public repo — how do we revoke it and swap in a new one?",
+          "expected": [
+            "/docs/admin/api-key-management"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "firecrawl",
+      "target": "https://docs.firecrawl.dev",
+      "basePath": "",
+      "rewriteOrigins": [
+        "https://docs.firecrawl.dev",
+        "https://firecrawl.dev",
+        "https://www.firecrawl.dev"
+      ],
+      "tasks": [
+        {
+          "id": "cache-only-scraping",
+          "question": "We operate in an air-gapped, compliance-restricted environment — can Firecrawl serve results purely from its existing cache without making any outbound request to the target site?",
+          "expected": [
+            "/features/lockdown"
+          ]
+        },
+        {
+          "id": "amazon-product-data",
+          "question": "How do we pull product titles, prices, and customer review data from Amazon listings with Firecrawl?",
+          "expected": [
+            "/developer-guides/common-sites/amazon"
+          ]
+        },
+        {
+          "id": "keyless-mcp-auth",
+          "question": "Can our MCP client sign in to Firecrawl through the browser instead of pasting our API key into the server URL?",
+          "expected": [
+            "/developer-guides/mcp-setup-guides/oauth"
+          ]
+        },
+        {
+          "id": "strip-personal-data",
+          "question": "Can Firecrawl automatically remove emails, phone numbers, and other personal details from the markdown it returns before we feed it into our pipeline?",
+          "expected": [
+            "/features/pii-redaction"
+          ]
+        },
+        {
+          "id": "extraction-method-choice",
+          "question": "Firecrawl seems to have several ways to get structured JSON out of web pages — how do I decide between the agent endpoint, extract, and JSON-mode scraping for my use case?",
+          "expected": [
+            "/developer-guides/usage-guides/choosing-the-data-extractor"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "browser-use",
+      "target": "https://docs.browser-use.com",
+      "basePath": "",
+      "rewriteOrigins": [
+        "https://docs.browser-use.com",
+        "https://cloud.browser-use.com",
+        "https://api.browser-use.com"
+      ],
+      "tasks": [
+        {
+          "id": "replay-without-llm",
+          "question": "Once the agent has figured out a task, can we re-run it on a schedule without paying for model calls each time?",
+          "expected": [
+            "/cloud/agent/cache-script"
+          ]
+        },
+        {
+          "id": "local-cookie-upload",
+          "question": "I'm already logged into these sites in my local Chrome — can I push those cookies up so the cloud browser starts out authenticated?",
+          "expected": [
+            "/cloud/guides/profile-sync"
+          ]
+        },
+        {
+          "id": "connect-playwright-cdp",
+          "question": "We have existing Playwright scripts — how do we point them at Browser Use's managed stealth browsers over CDP?",
+          "expected": [
+            "/cloud/browser/playwright-puppeteer-selenium"
+          ]
+        },
+        {
+          "id": "manual-takeover-midtask",
+          "question": "Mid-run we need a person to complete a payment step in the live browser and then hand control back to the agent — how do we set that up?",
+          "expected": [
+            "/cloud/agent/human-in-the-loop"
+          ]
+        },
+        {
+          "id": "task-completion-callbacks",
+          "question": "How can our backend get notified when an asynchronous agent task changes status, without polling the API?",
+          "expected": [
+            "/cloud/guides/webhooks"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "browserbase",
+      "target": "https://docs.browserbase.com",
+      "basePath": "",
+      "rewriteOrigins": [
+        "https://docs.browserbase.com",
+        "https://www.browserbase.com"
+      ],
+      "tasks": [
+        {
+          "id": "persist-session-state",
+          "question": "How do we keep login cookies and site data between separate browser sessions so our automation doesn't have to sign in fresh every run?",
+          "expected": [
+            "/platform/browser/core-features/contexts"
+          ]
+        },
+        {
+          "id": "survive-disconnects",
+          "question": "If our script's connection drops, can the browser stay running so we can reconnect to the same session instead of starting over?",
+          "expected": [
+            "/platform/browser/long-sessions/keep-alive",
+            "/platform/browser/long-sessions/overview"
+          ]
+        },
+        {
+          "id": "ci-selector-repair",
+          "question": "Our scrapers break whenever the target site changes its DOM — is there a way to have the broken selectors fixed automatically in our CI pipeline?",
+          "expected": [
+            "/integrations/skills/github-action"
+          ]
+        },
+        {
+          "id": "no-artifact-storage",
+          "question": "For a regulated workload we need sessions to run without any recordings, logs, or replay data being stored anywhere — does Browserbase support that?",
+          "expected": [
+            "/account/enterprise/zero-data-retention"
+          ]
+        },
+        {
+          "id": "nearby-browser-region",
+          "question": "Can we launch the browser in a geographic location closer to our servers to cut down round-trip latency?",
+          "expected": [
+            "/optimizations/latency/multi-region"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dub",
+      "target": "https://dub.co",
+      "basePath": "/docs",
+      "rewriteOrigins": [
+        "https://dub.co"
+      ],
+      "tasks": [
+        {
+          "id": "clerk-signup-tracking",
+          "question": "We use Clerk for authentication in our SaaS — how do we record a new user signup as a conversion when they arrived through one of our short links?",
+          "expected": [
+            "/docs/conversions/leads/clerk"
+          ]
+        },
+        {
+          "id": "cookie-across-domains",
+          "question": "Our marketing site and our app live on completely different domains — how do we configure the analytics script so a visitor who clicks a link on the marketing site still gets attributed when they sign up in the app?",
+          "expected": [
+            "/docs/sdks/client-side/features/cross-domain-tracking"
+          ]
+        },
+        {
+          "id": "firebase-dynamic-links-replacement",
+          "question": "Firebase Dynamic Links is being shut down — what are the steps to move our iOS and Android app's deep links over to Dub?",
+          "expected": [
+            "/docs/concepts/deep-links/migrating-from-firebase"
+          ]
+        },
+        {
+          "id": "signature-spoof-check",
+          "question": "Event notifications from Dub hit our endpoint with a Dub-Signature header — how do we validate that header so we can reject spoofed requests?",
+          "expected": [
+            "/docs/webhooks/verify-webhook-requests",
+            "/docs/postbacks/verify-postback-requests"
+          ]
+        },
+        {
+          "id": "in-app-affiliate-signup",
+          "question": "We want our users to enroll in and manage our affiliate program right inside our own product, without sending them to an external signup page — how do we build that with Dub?",
+          "expected": [
+            "/docs/partners/embedded-referrals"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "resend",
+      "target": "https://resend.com",
+      "basePath": "/docs",
+      "rewriteOrigins": [
+        "https://resend.com"
+      ],
+      "tasks": [
+        {
+          "id": "duplicate-send-prevention",
+          "question": "If our backend retries a failed send request, how do we guarantee the recipient doesn't get the same email delivered twice?",
+          "expected": [
+            "/docs/dashboard/emails/idempotency-keys"
+          ]
+        },
+        {
+          "id": "eu-sending-location",
+          "question": "Most of our users are in Europe — can we have our transactional emails dispatched from infrastructure closer to them, and does that choice affect where our account data is stored?",
+          "expected": [
+            "/docs/dashboard/domains/regions"
+          ]
+        },
+        {
+          "id": "per-customer-domains",
+          "question": "We run a SaaS platform and each of our customers wants their emails sent from their own domain — how should we structure this in Resend?",
+          "expected": [
+            "/docs/knowledge-base/setting-up-resend-for-multi-tenants"
+          ]
+        },
+        {
+          "id": "missed-webhook-redelivery",
+          "question": "Our webhook endpoint was down for an hour — will Resend attempt to deliver the missed events again, and on what schedule?",
+          "expected": [
+            "/docs/webhooks/retries-and-replays"
+          ]
+        },
+        {
+          "id": "inbound-thread-response",
+          "question": "When we programmatically answer an inbound email, how do we make our response show up in the same conversation thread in the recipient's email client?",
+          "expected": [
+            "/docs/dashboard/receiving/reply-to-emails"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "trigger",
+      "target": "https://trigger.dev",
+      "basePath": "/docs",
+      "rewriteOrigins": [
+        "https://trigger.dev"
+      ],
+      "tasks": [
+        {
+          "id": "bigger-task-resources",
+          "question": "One of our background jobs is memory-hungry and keeps hitting limits — how do we allocate more RAM and vCPUs to just that one task?",
+          "expected": [
+            "/docs/machines"
+          ]
+        },
+        {
+          "id": "per-customer-serial-runs",
+          "question": "We need to make sure only one run executes at a time for each individual customer, while different customers can still run in parallel — how do we set that up?",
+          "expected": [
+            "/docs/queue-concurrency"
+          ]
+        },
+        {
+          "id": "per-pr-environments",
+          "question": "Can we spin up an isolated environment for each pull request so we can test task changes end-to-end before they reach production?",
+          "expected": [
+            "/docs/deployment/preview-branches"
+          ]
+        },
+        {
+          "id": "secrets-manager-on-deploy",
+          "question": "We keep our secrets in Infisical — how do we pull them into Trigger.dev automatically every time we deploy instead of copying them by hand?",
+          "expected": [
+            "/docs/config/extensions/syncEnvVars",
+            "/docs/deploy-environment-variables"
+          ]
+        },
+        {
+          "id": "task-execution-timeout",
+          "question": "How do we put a hard cap on how long a task is allowed to execute so a stuck run gets stopped automatically?",
+          "expected": [
+            "/docs/runs/max-duration"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cartesia",
+      "target": "https://docs.cartesia.ai",
+      "basePath": "",
+      "rewriteOrigins": [
+        "https://docs.cartesia.ai"
+      ],
+      "tasks": [
+        {
+          "id": "cartesia-brand-name-speech",
+          "question": "Sonic keeps mispronouncing our company's brand name — how do I tell it exactly how a specific word should be spoken?",
+          "expected": [
+            "/build-with-cartesia/capability-guides/custom-pronunciations"
+          ]
+        },
+        {
+          "id": "cartesia-end-of-speech",
+          "question": "Does Cartesia's realtime transcription figure out on its own when the caller has finished speaking, or do I need to run my own voice activity detection?",
+          "expected": [
+            "/use-the-api/stt/turns"
+          ]
+        },
+        {
+          "id": "cartesia-byo-twilio-numbers",
+          "question": "We already own phone numbers in our Twilio account — how do we connect that account so our Cartesia voice agent handles calls on those numbers?",
+          "expected": [
+            "/line/integrations/telephony/twilio/integration",
+            "/line/integrations/telephony/phone-numbers"
+          ]
+        },
+        {
+          "id": "cartesia-offline-license",
+          "question": "Our self-hosted environment blocks all outbound internet — can Cartesia still run without phoning home to the licensing servers?",
+          "expected": [
+            "/self-hosted/air-gapped"
+          ]
+        },
+        {
+          "id": "cartesia-tts-text-accumulation",
+          "question": "With WebSocket TTS, how do I control how much of my streamed text Sonic waits for before it starts generating audio, to trade naturalness against delay?",
+          "expected": [
+            "/use-the-api/tts-websocket/buffering"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cognite",
+      "target": "https://docs.cognite.com",
+      "basePath": "",
+      "rewriteOrigins": [
+        "https://docs.cognite.com"
+      ],
+      "tasks": [
+        {
+          "id": "cognite-snowflake-token-auth",
+          "question": "How do I configure the database extractor to pull data from Snowflake authenticating with Microsoft Entra ID tokens instead of a username and password?",
+          "expected": [
+            "/cdf/integration/guides/extraction/db/db_snowflake_oauth_setup"
+          ]
+        },
+        {
+          "id": "cognite-slow-graph-queries",
+          "question": "My data model queries are slow — how can I get the query engine to tell me how a query actually executed and where I can optimize it?",
+          "expected": [
+            "/cdf/dm/dm_guides/dm_debug_query_performance"
+          ]
+        },
+        {
+          "id": "cognite-3d-in-powerbi",
+          "question": "How can I show an interactive 3D CAD view of our plant from CDF inside a Power BI report?",
+          "expected": [
+            "/cdf/3d/guides/3dmodels_PowerBI"
+          ]
+        },
+        {
+          "id": "cognite-agent-from-python",
+          "question": "How do I chat with an Atlas AI agent from Python code, including continuing the conversation across multiple calls and handling tool confirmations?",
+          "expected": [
+            "/cdf/atlas_ai/guides/atlas_ai_agent_api_sdk"
+          ]
+        },
+        {
+          "id": "cognite-editor-mcp-docs",
+          "question": "How do I wire up Cursor or Claude Code so it can pull Cognite's documentation through an MCP server while I code?",
+          "expected": [
+            "/dev/guides/ide_ai_integration"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flinks",
+      "target": "https://docs.flinks.com",
+      "basePath": "",
+      "rewriteOrigins": [
+        "https://docs.flinks.com",
+        "https://www.flinks.com"
+      ],
+      "tasks": [
+        {
+          "id": "flinks-cobrand-widget",
+          "question": "How do I customize each screen of the bank-connection iframe with my own logo and colors so it feels like a native part of my app?",
+          "expected": [
+            "/guides/connect/flinks-connect/white-labelling.md",
+            "/guides/connect/flinks-connect/widget.md"
+          ]
+        },
+        {
+          "id": "flinks-eft-return-codes",
+          "question": "An EFT pre-authorized debit came back rejected with a Payments Canada return code — how do I decide whether to cancel the recurring schedule or retry the payment?",
+          "expected": [
+            "/guides/pay/eft/failure-scenarios.md",
+            "/guides/pay/troubleshooting.md"
+          ]
+        },
+        {
+          "id": "flinks-webhook-authenticity",
+          "question": "How do I verify the signature on incoming Flinks webhooks to confirm the payload really came from Flinks and wasn't tampered with?",
+          "expected": [
+            "/guides/webhooks/hmac-validation.md"
+          ]
+        },
+        {
+          "id": "flinks-data-residency",
+          "question": "If I have end users in both Canada and the US, does their banking data stay in their own country, and do I need separate credentials and base URLs per region?",
+          "expected": [
+            "/guides/getting-started/instances.md"
+          ]
+        },
+        {
+          "id": "flinks-statement-tampering",
+          "question": "What tampering indicators does Flinks look for when analyzing an uploaded bank statement, and what should I do if I believe one was flagged incorrectly?",
+          "expected": [
+            "/guides/upload/fraud-signals.md"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "seekr",
+      "target": "https://docs.seekr.com",
+      "basePath": "",
+      "rewriteOrigins": [
+        "https://docs.seekr.com",
+        "https://www.seekr.com"
+      ],
+      "tasks": [
+        {
+          "id": "seekr-typed-agent-responses",
+          "question": "How do I force my SeekrFlow agent to reply in a typed JSON format defined by a Pydantic model instead of free text?",
+          "expected": [
+            "/flow/sdk/agents/structured-outputs.md"
+          ]
+        },
+        {
+          "id": "seekr-remote-tool-server",
+          "question": "Can my SeekrFlow agent invoke tools hosted on a remote Model Context Protocol server, and how is OAuth handled for that connection?",
+          "expected": [
+            "/flow/sdk/agents/mcp-connector.md"
+          ]
+        },
+        {
+          "id": "seekr-bedrock-selfhosted",
+          "question": "I'm running SeekrFlow self-hosted on EKS — how do I route document ingestion and agent inference through Amazon Bedrock instead of the built-in models?",
+          "expected": [
+            "/flow/sdk/data-engine/aws-bedrock.md"
+          ]
+        },
+        {
+          "id": "seekr-dpo-python",
+          "question": "Using the Python SDK, how do I fine-tune a model with DPO on chosen-versus-rejected response pairs, and what schema does the dataset file need?",
+          "expected": [
+            "/flow/sdk/fine-tuning/preference-tuning.md"
+          ]
+        },
+        {
+          "id": "seekr-influential-examples",
+          "question": "After fine-tuning, how can I trace a model's answer back to the specific QA pairs in my training set that most influenced it?",
+          "expected": [
+            "/flow/components/explainability/training-data-attribution.md",
+            "/flow/sdk/explainability/training-data-attribution.md"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "siderolabs",
+      "target": "https://docs.siderolabs.com",
+      "basePath": "",
+      "rewriteOrigins": [
+        "https://docs.siderolabs.com"
+      ],
+      "tasks": [
+        {
+          "id": "sidero-omni-outage-access",
+          "question": "If my Omni instance goes down, how can I still reach the Talos and Kubernetes APIs on my clusters directly for emergency recovery?",
+          "expected": [
+            "/omni/security-and-authentication/break-glass-emergency-access.md"
+          ]
+        },
+        {
+          "id": "sidero-floating-controlplane-ip",
+          "question": "How do I set up a floating IP that moves between my Talos control plane nodes so clients always have one stable Kubernetes API endpoint?",
+          "expected": [
+            "/talos/v1.13/networking/advanced/vip.md"
+          ]
+        },
+        {
+          "id": "sidero-synology-block-storage",
+          "question": "How can my Talos Kubernetes cluster dynamically provision block storage on a Synology NAS over iSCSI?",
+          "expected": [
+            "/kubernetes-guides/csi/synology-csi.md"
+          ]
+        },
+        {
+          "id": "sidero-omni-etcd-s3",
+          "question": "How do I configure automatic etcd snapshots to an S3 bucket for clusters managed through Omni?",
+          "expected": [
+            "/omni/cluster-management/etcd-backups.md"
+          ]
+        },
+        {
+          "id": "sidero-authed-config-download",
+          "question": "Can I require bare-metal nodes to authenticate before downloading their machine configuration from the URL passed in the kernel arguments?",
+          "expected": [
+            "/talos/v1.13/security/machine-config-oauth.md"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "autumn",
+      "target": "https://docs.useautumn.com",
+      "basePath": "",
+      "rewriteOrigins": [
+        "https://docs.useautumn.com"
+      ],
+      "tasks": [
+        {
+          "id": "autumn-hold-then-commit",
+          "question": "I don't know the final cost of an AI job until it finishes — how can I put a hold on part of a customer's credits before running it, then either commit or void the deduction afterward?",
+          "expected": [
+            "/documentation/customers/balance-locking.md"
+          ]
+        },
+        {
+          "id": "autumn-unused-credits-carry-over",
+          "question": "Can my customers' unused monthly credits carry forward into the next billing cycle instead of resetting to zero?",
+          "expected": [
+            "/documentation/modelling-pricing/rollovers.md"
+          ]
+        },
+        {
+          "id": "autumn-convex-component",
+          "question": "My backend is built on Convex — how do I wire Autumn's billing component into it?",
+          "expected": [
+            "/documentation/external-providers/convex.md"
+          ]
+        },
+        {
+          "id": "autumn-pricing-as-code-options",
+          "question": "Where can I find every option the atmn feature() and plan() helpers accept when I declare my pricing in code?",
+          "expected": [
+            "/cli/config.md"
+          ]
+        },
+        {
+          "id": "autumn-move-stripe-subscribers",
+          "question": "We already have paying subscribers on Stripe — what's the process for moving them over to Autumn without disrupting their existing subscriptions?",
+          "expected": [
+            "/documentation/getting-started/migration.md"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "venice",
+      "target": "https://docs.venice.ai",
+      "basePath": "",
+      "rewriteOrigins": [
+        "https://docs.venice.ai"
+      ],
+      "tasks": [
+        {
+          "id": "venice-json-schema-output",
+          "question": "How do I force Venice chat completions to return valid JSON that conforms to a schema I define, instead of hoping the model formats it right?",
+          "expected": [
+            "/guides/features/structured-responses"
+          ]
+        },
+        {
+          "id": "venice-tts-custom-sample",
+          "question": "Can I make Venice's text-to-speech sound like a specific person if I only have a short audio sample of them talking?",
+          "expected": [
+            "/guides/media/voice-cloning"
+          ]
+        },
+        {
+          "id": "venice-claude-desktop-tools",
+          "question": "Is there an official server I can add to Claude Desktop or Cursor so the assistant can call Venice's chat, image, and audio endpoints as tools?",
+          "expected": [
+            "/guides/integrations/venice-mcp"
+          ]
+        },
+        {
+          "id": "venice-repeated-system-tokens",
+          "question": "I resend the same long system instructions with every request — does Venice discount or speed up those repeated input tokens, and how do I maximize the hit rate?",
+          "expected": [
+            "/guides/features/prompt-caching"
+          ]
+        },
+        {
+          "id": "venice-consistent-video-character",
+          "question": "How do I anchor a character's appearance with existing images so they look identical across multiple AI-generated video shots?",
+          "expected": [
+            "/guides/media/reference-to-video"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "aptible",
+      "target": "https://www.aptible.com",
+      "basePath": "/docs",
+      "rewriteOrigins": [
+        "https://www.aptible.com",
+        "https://docs.aptible.com"
+      ],
+      "tasks": [
+        {
+          "id": "aptible-recurring-jobs",
+          "question": "What's the recommended way to run a recurring background job, like a nightly script, inside a containerized app on Aptible?",
+          "expected": [
+            "/docs/how-to-guides/app-guides/use-cron-to-run-scheduled-tasks.md"
+          ]
+        },
+        {
+          "id": "aptible-restore-exact-moment",
+          "question": "Can I restore my PostgreSQL database on Aptible to an exact moment in time rather than only to the latest backup snapshot?",
+          "expected": [
+            "/docs/core-concepts/managed-databases/managing-databases/point-in-time-recovery.md"
+          ]
+        },
+        {
+          "id": "aptible-egress-allowlist",
+          "question": "A vendor needs to allowlist the addresses my app's egress traffic originates from — where do I find those for my Aptible app, and can they change?",
+          "expected": [
+            "/docs/core-concepts/apps/connecting-to-apps/outbound-ips.md"
+          ]
+        },
+        {
+          "id": "aptible-restrict-llms-per-env",
+          "question": "How do I restrict which LLMs my developers are allowed to call through Aptible's AI Gateway on a per-environment basis?",
+          "expected": [
+            "/docs/ai-gateway/model-access-policies.md"
+          ]
+        },
+        {
+          "id": "aptible-postgres-pooler",
+          "question": "My app keeps exhausting Postgres connections — how do I stand up a pooler like PgBouncer in front of my database on Aptible?",
+          "expected": [
+            "/docs/how-to-guides/database-guides/pgbouncer-connection-pooling.md"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "claude-code",
+      "target": "https://code.claude.com",
+      "basePath": "/docs",
+      "rewriteOrigins": [
+        "https://code.claude.com"
+      ],
+      "tasks": [
+        {
+          "id": "auto-run-formatter-on-edit",
+          "question": "We want our linter to run automatically every time Claude changes a file in the repo. How do we set that up?",
+          "expected": [
+            "/docs/en/hooks-guide.md",
+            "/docs/en/hooks.md"
+          ]
+        },
+        {
+          "id": "isolate-concurrent-sessions",
+          "question": "How can I run two Claude Code sessions at the same time so their file edits don't step on each other?",
+          "expected": [
+            "/docs/en/worktrees.md"
+          ]
+        },
+        {
+          "id": "show-context-and-cost-bar",
+          "question": "How do I display my current context window usage and session cost in a bar at the bottom of Claude Code?",
+          "expected": [
+            "/docs/en/statusline.md"
+          ]
+        },
+        {
+          "id": "run-via-aws-model-service",
+          "question": "How do I configure Claude Code to run through AWS's managed foundation-model service, and what IAM setup does it need?",
+          "expected": [
+            "/docs/en/amazon-bedrock.md"
+          ]
+        },
+        {
+          "id": "roll-back-edits-in-session",
+          "question": "Claude made a bunch of edits I don't want. How do I roll my code back to an earlier point in the session?",
+          "expected": [
+            "/docs/en/checkpointing.md"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "stytch",
+      "target": "https://stytch.com",
+      "basePath": "/docs",
+      "rewriteOrigins": [
+        "https://stytch.com",
+        "https://www.stytch.com"
+      ],
+      "tasks": [
+        {
+          "id": "stytch-support-login-as-user",
+          "question": "When a customer files a bug we can't reproduce, we want our support team to log into the app as that specific user to see exactly what they see, then hand control back. Where is that documented?",
+          "expected": "/docs/consumer-auth/authentication/user-impersonation"
+        },
+        {
+          "id": "stytch-reject-breached-passwords",
+          "question": "We want to stop users from choosing a password that has already turned up in a known data breach. Which page covers configuring that?",
+          "expected": "/docs/consumer-auth/authentication/passwords/strength-policy"
+        },
+        {
+          "id": "stytch-instant-logout-jwt-caveat",
+          "question": "If we kill a user's session to log them out everywhere immediately, does their existing session JWT stop working right away or keep validating for a while? Where is that explained?",
+          "expected": "/docs/consumer-auth/manage-sessions/lifecycle/revoke-session"
+        },
+        {
+          "id": "stytch-migrate-m2m-from-auth0",
+          "question": "We have a bunch of machine-to-machine API clients on Auth0 and want to move them over without breaking them. Which guide walks through that?",
+          "expected": "/docs/consumer-auth/authentication/m2m/import-clients"
+        },
+        {
+          "id": "stytch-device-not-ip-rate-limit",
+          "question": "A bot farm spread across many IP addresses keeps getting past our IP-based throttling. Is there a way to rate limit by device intelligence instead so real users aren't affected?",
+          "expected": "/docs/fraud-risk/device-fingerprinting/decisioning/intelligent-rate-limiting"
+        }
+      ]
+    },
+    {
+      "name": "lago",
+      "target": "https://docs.getlago.com",
+      "basePath": "",
+      "rewriteOrigins": [
+        "https://docs.getlago.com",
+        "https://getlago.com",
+        "https://www.getlago.com"
+      ],
+      "tasks": [
+        {
+          "id": "lago-review-invoices-before-send",
+          "question": "Before invoices go out to customers, we need a window to review and correct them between when they're generated and when they're finalized. How do we set that up?",
+          "expected": "/guide/invoicing/invoicing-settings/grace-period"
+        },
+        {
+          "id": "lago-days-to-pay-after-finalize",
+          "question": "We want to give customers 30 days to pay once an invoice is finalized. Where do we configure how long they have?",
+          "expected": "/guide/invoicing/invoicing-settings/net-payment-term"
+        },
+        {
+          "id": "lago-auto-chase-overdue",
+          "question": "When an invoice goes overdue we want the system to automatically send escalating reminder campaigns to recover the money, without us doing it by hand. Which page covers that?",
+          "expected": "/guide/dunning/automatic-dunning"
+        },
+        {
+          "id": "lago-price-one-metric-by-region",
+          "question": "We track a single usage metric but need to price it differently depending on attributes like region or model, without creating a separate metric for each. How do we do that?",
+          "expected": "/guide/billable-metrics/filters"
+        },
+        {
+          "id": "lago-prepaid-balance-low-alert",
+          "question": "We want to be notified when a customer's prepaid credit balance drops below a certain threshold. Where is that documented?",
+          "expected": "/guide/alerts/credits-consumption-alerts"
+        }
+      ]
+    },
+    {
+      "name": "pinecone",
+      "target": "https://docs.pinecone.io",
+      "basePath": "",
+      "rewriteOrigins": [
+        "https://docs.pinecone.io",
+        "https://www.pinecone.io",
+        "https://pinecone.io"
+      ],
+      "tasks": [
+        {
+          "id": "pinecone-isolate-tenant-data",
+          "question": "We run a multi-tenant SaaS and need each customer's vectors kept isolated from other customers within the same index. What's the recommended way to do that?",
+          "expected": "/guides/index-data/implement-multitenancy"
+        },
+        {
+          "id": "pinecone-bulk-load-from-s3",
+          "question": "We have a huge dataset sitting in an S3 bucket and upserting record-by-record is too slow. Is there a way to load it in bulk from object storage instead?",
+          "expected": "/guides/index-data/import-data"
+        },
+        {
+          "id": "pinecone-run-in-our-own-cloud",
+          "question": "For compliance reasons our data can't leave our own AWS account — can we run Pinecone inside our own cloud environment, and where is that explained?",
+          "expected": "/guides/production/bring-your-own-cloud"
+        },
+        {
+          "id": "pinecone-private-network-access",
+          "question": "We need our services to reach Pinecone over a private network link so the traffic never traverses the public internet. Which page covers setting that up?",
+          "expected": "/guides/production/configure-private-endpoints"
+        },
+        {
+          "id": "pinecone-restrict-search-by-field",
+          "question": "When we run a query we want to restrict the results to only records whose metadata fields match certain conditions. Where is that documented?",
+          "expected": "/guides/search/filter-by-metadata"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "sites": [
+    {
+      "name": "example",
+      "target": "https://docs.pinecone.io",
+      "basePath": "",
+      "rewriteOrigins": ["https://docs.pinecone.io", "https://www.pinecone.io", "https://pinecone.io"],
+      "tasks": [
+        {
+          "id": "isolate-tenant-data",
+          "question": "We run a multi-tenant SaaS and need each customer's vectors kept isolated from other customers within the same index. What's the recommended way to do that?"
+        },
+        {
+          "id": "bulk-load-from-s3",
+          "question": "We have a huge dataset sitting in an S3 bucket and upserting record-by-record is too slow. Is there a way to load it in bulk from object storage instead?"
+        },
+        {
+          "id": "run-in-our-own-cloud",
+          "question": "For compliance reasons our data can't leave our own AWS account — can we run Pinecone inside our own cloud environment, and where is that explained?"
+        }
+      ]
+    }
+  ]
+}
