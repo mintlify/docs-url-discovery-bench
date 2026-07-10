@@ -14,6 +14,8 @@ class AgentRunOpts:
     model: Optional[str] = None
     max_turns: Optional[int] = None
     transcript_file: Optional[str] = None
+    allowed_tools: Optional[str] = None
+    network_access: bool = True
 
 
 @dataclass
@@ -28,6 +30,7 @@ class AgentResult:
     external_samples: list
     unaudited_fetches: int
     cost_usd: Optional[float] = None
+    commands: list[str] = None
 
 
 def run_claude(prompt: str, opts: AgentRunOpts) -> AgentResult:
@@ -36,7 +39,7 @@ def run_claude(prompt: str, opts: AgentRunOpts) -> AgentResult:
         "-p", prompt,
         "--output-format", "stream-json",
         "--verbose",
-        "--allowedTools", "Bash(curl:*)",
+        "--allowedTools", opts.allowed_tools or "Bash(curl:*)",
         "--disallowedTools", "WebFetch,WebSearch,Task,Read,Write,Edit,Glob,Grep,NotebookEdit,TodoWrite",
     ]
     if opts.max_turns:
@@ -77,6 +80,7 @@ def run_claude(prompt: str, opts: AgentRunOpts) -> AgentResult:
             external_fetches=audit["external_fetches"],
             external_samples=audit["samples"],
             unaudited_fetches=audit["unaudited"],
+            commands=commands,
         )
     finally:
         shutil.rmtree(cwd, ignore_errors=True)
@@ -87,7 +91,7 @@ def run_codex(prompt: str, opts: AgentRunOpts) -> AgentResult:
     args = [
         "exec", "--json", "--ephemeral", "--ignore-user-config",
         "--skip-git-repo-check", "--sandbox", "workspace-write",
-        "-c", "sandbox_workspace_write.network_access=true",
+        "-c", f"sandbox_workspace_write.network_access={'true' if opts.network_access else 'false'}",
         "-c", 'approval_policy="never"',
     ]
     if opts.model:
@@ -121,6 +125,7 @@ def run_codex(prompt: str, opts: AgentRunOpts) -> AgentResult:
             external_fetches=audit["external_fetches"],
             external_samples=audit["samples"],
             unaudited_fetches=audit["unaudited"],
+            commands=[str((e.get("item") or {}).get("command", "")) for e in commands],
         )
     finally:
         shutil.rmtree(cwd, ignore_errors=True)
