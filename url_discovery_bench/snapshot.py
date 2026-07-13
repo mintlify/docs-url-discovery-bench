@@ -3,6 +3,7 @@ import gzip
 import hashlib
 import json
 import os
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Union
@@ -64,7 +65,7 @@ def write_snapshot(dir: str, variant: Variant, path: str, up: Upstream) -> None:
         "encoding": "gzip-base64",
         "body": base64.b64encode(gzip.compress(raw)).decode("ascii"),
     }
-    tmp = file.with_name(f"{file.name}.tmp-{os.getpid()}")
+    tmp = file.with_name(f"{file.name}.tmp-{os.getpid()}-{threading.get_ident()}")
     tmp.write_text(json.dumps(snap))
     tmp.replace(file)
 
