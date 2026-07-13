@@ -53,9 +53,6 @@ def paired(ok, agent, a, b, metric):
     d = x - y
     _, t_p = stats.ttest_rel(x, y)
     try:
-        # Pin the method: scipy's default under zero_method="pratt" changed across
-        # versions (newer scipy falls back to the normal approximation even without
-        # zeros), which made published p-values irreproducible on a fresh install.
         method = "approx" if (d == 0).any() else "exact"
         _, w_p = stats.wilcoxon(x, y, zero_method="pratt", method=method)
     except ValueError:
