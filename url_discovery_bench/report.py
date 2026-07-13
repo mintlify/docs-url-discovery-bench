@@ -20,10 +20,11 @@ def _mean_ci(xs: List[float]) -> str:
     m = _mean(xs)
     if len(xs) < 8:
         return str(_round(m))
+    rng = random.Random(0)  # seeded so the CI brackets are reproducible
     means = []
     n = len(xs)
     for _ in range(2000):
-        s = sum(xs[random.randrange(n)] for _ in range(n))
+        s = sum(xs[rng.randrange(n)] for _ in range(n))
         means.append(s / n)
     means.sort()
     lo = means[math.floor(0.025 * len(means))]
