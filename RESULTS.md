@@ -50,22 +50,44 @@ input tokens across turns and counts command + message items).
 The raw 404 count is real, but it's content-negotiation
 friction, not agents getting lost. Left to their own devices, the agents kept reaching for
 machine-readable formats, tacking `.md` onto URLs and asking for `/llms.txt`, and the HTML
-arm has nothing to hand back. Break the HTML 404s down and 95% are exactly these probes
-(`.md` at 60%, `llms.txt` at 35%); only 5% are the agent guessing a wrong page.
+arm has nothing to hand back.
 
-Strip the probes out and you get the navigation-only picture:
+Classifying by suffix alone would flatter this story (a `.md` request on a nonexistent
+path is a wrong guess in disguise), so every 404'd path is instead checked against the
+site's real page inventory (llms.txt + sitemap) by `analysis/breakdown_404.py`. The
+verified composition, both agents combined:
+
+| arm | `.md` of a page that exists | `/llms.txt` request | wrong page (incl. `.md` on nonexistent paths) |
+| --- | --- | --- | --- |
+| html | 59% | 34% | 7% |
+| md | — (`.md` resolves) | 43% | 57% |
+
+Two findings. On HTML, 96% of the `.md` probes named pages that exist: the agent was
+already on the right page and asking for a better format. And on markdown without an
+index, the single biggest failure mode is still the missing `/llms.txt` (43% of dead
+ends), with the rest being genuinely wrong guesses.
+
+Counting only verified wrong guesses (existence-checked, not suffix-stripped), the
+navigation-only picture per task:
 
 | arm | Claude | Codex |
 | --- | --- | --- |
-| html | 0.12 | 0.12 |
-| md | 0.33 | 1.09 |
+| html | 0.12 | 0.20 |
+| md | 0.46 | 1.15 |
 | md-link | 0.10 | 0.15 |
-| md-inline | 0.02 | 0.17 |
+| md-inline | 0.02 | 0.16 |
 
-So two things. Agents rarely struggle to *find* the right page on HTML, as the dead-ends are
-failed format requests, not bad guesses. And once you're already serving markdown, adding
-the index still pays off (md → md-link cuts nav-only 404s roughly 3–7×), so "it's the index,
-not the markdown" holds up even on the clean metric.
+So two things. Agents rarely struggle to *find* the right page on HTML, as the dead-ends
+are failed format requests, not bad guesses. And markdown without an index makes agents
+guess *more* wrong URLs than HTML (they learn the site speaks markdown and start
+constructing `.md` paths), so adding the index pays off even on the clean metric —
+md → md-link cuts verified wrong guesses roughly 4–8×. "It's the index, not the markdown"
+holds up.
+
+Regenerate with `python analysis/breakdown_404.py jobs/full dataset/full.json --per-agent
+--inventory data/full/page-inventory.json` (needs the run's proxy logs in
+`jobs/full/logs/`, which are not committed; `data/full/page-inventory.json` freezes the
+July 2026 page inventories so the classification is reproducible after sites drift).
 
 ## Takeaways
 

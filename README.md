@@ -115,6 +115,7 @@ url_discovery_bench/snapshot.py       # snapshot read/write + live fetch
 url_discovery_bench/snapshot_crawl.py # crawl a site's pages into snapshots/
 url_discovery_bench/probe.py          # check whether a site negotiates markdown + serves llms.txt
 analysis/stats.py     # aggregate + site-clustered paired significance (Wilcoxon + paired t)
+analysis/breakdown_404.py # classify each 404 against the site's real page list (needs jobs/<job>/logs)
 dataset/              # sites + question -> expected-path ground truth; example.json is a template
 data/full/            # committed raw results of the full run (results.jsonl)
 jobs/                 # run outputs (gitignored): results.jsonl, proxy logs, transcripts
