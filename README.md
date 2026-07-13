@@ -1,4 +1,4 @@
-# url-discovery-bench
+# Docs URL Discovery Bench
 
 Benchmarks coding agents on **URL discovery**: given a question, how efficiently does an
 agent find the right page on a docs site? It compares four serving formats to measure
@@ -12,11 +12,11 @@ serving an `llms.txt` index eliminates ~90%+ of 404s versus raw HTML. The main f
 
 ## Arms
 
-| Arm | Serving behavior |
-| --- | --- |
-| `html` | HTML|
-| `md` | Markdown|
-| `md-link` | Markdown with the llms.txt pointer|
+| Arm         | Serving behavior                                                |
+| ----------- | --------------------------------------------------------------- |
+| `html`      | HTML                                                            |
+| `md`        | Markdown                                                        |
+| `md-link`   | Markdown with the llms.txt pointer                              |
 | `md-inline` | Markdown with the full llms.txt content inlined into every page |
 
 All arms serve identical content through a local proxy that rewrites the upstream origin to
@@ -132,9 +132,9 @@ jobs/                 # run outputs (gitignored): results.jsonl, proxy logs, tra
 - Upstream content can change between runs; run all arms of a comparison in the same
   session, or use `record`/`replay` to freeze content before a report-quality run.
 - All fetches go through `curl`, so every request is one observable, countable hit through
-  the proxy. That makes the *absolute* 404 counts method-dependent (a fetch tool that
+  the proxy. That makes the _absolute_ 404 counts method-dependent (a fetch tool that
   converts HTML to markdown client-side would show a smaller absolute gap), but the
-  *relative* index win (`html → md-link`) and its direction are unaffected, and curl-only if
+  _relative_ index win (`html → md-link`) and its direction are unaffected, and curl-only if
   anything understates HTML's disadvantage rather than inflating it.
 - Grading is exact normalized-path match against `expected`. If a question has more than one
   valid answer page, list every acceptable path in `expected` or correct answers score wrong.
