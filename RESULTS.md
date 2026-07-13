@@ -6,9 +6,11 @@ four serving formats, three times over: **2,400 attempts, n=300 per cell.** Ever
 through a local proxy in `record` mode, so the numbers reflect the live sites while every
 response was frozen to `snapshots/` for replay.
 
-Full run: July 2026, on `claude-sonnet-5` and `gpt-5.5` as of then. Models and upstream
-content both drift, so the committed `data/full/results.jsonl`, not a live re-run, is
-what regenerates every table below.
+Full run: July 2026, on `claude-sonnet-5` and `gpt-5.5` as of then. CLI versions:
+Claude Code 2.1.202 (recorded in each transcript's `init` event). The Codex CLI version
+was not captured for this run — a gap; the harness now records both CLIs' versions into
+every results row. Models and upstream content both drift, so the committed
+`data/full/results.jsonl`, not a live re-run, is what regenerates every table below.
 
 Any table below regenerates with `python -m url_discovery_bench.report data/full`.
 
@@ -17,7 +19,7 @@ Any table below regenerates with `python -m url_discovery_bench.report data/full
 | arm | Claude | Codex |
 | --- | --- | --- |
 | html | 1.1 | 3.3 |
-| md | 0.8 | 2.1 |
+| md | 0.8 | 2.0 |
 | md-link | 0.1 | 0.2 |
 | md-inline | 0.0 | 0.2 |
 
@@ -37,13 +39,32 @@ use the site-clustered tests below, not these.
 | claude / md-link | 97.3 | 0.1 [0, 0.2] | 4.1 | 175 | 25 |
 | claude / md-inline | 99.0 | 0.0 [0, 0] | 4.6 | 226 | 31 |
 | codex / html | 97.7 | 3.3 [2.7, 4.6] | 26.5 | 285 | 67 |
-| codex / md | 96.0 | 2.1 [1.5, 2.9] | 24.9 | 156 | 57 |
+| codex / md | 96.0 | 2.0 [1.5, 3.1] | 24.9 | 156 | 57 |
 | codex / md-link | 97.7 | 0.2 [0.1, 0.2] | 13.2 | 115 | 45 |
 | codex / md-inline | 99.3 | 0.2 [0.1, 0.2] | 10.8 | 127 | 41 |
 
 Token and turn columns aren't comparable *across* agents; the two use different accounting
 (Claude folds cache-read/creation into input tokens and reports `num_turns`; Codex sums raw
 input tokens across turns and counts command + message items).
+
+## Attempts and exclusions
+
+`data/full/results.jsonl` contains 2,672 rows: the 2,400 valid attempts behind every table
+above, plus 272 failed attempts that the retry loop reran until each cell reached n=300.
+The failures: 256 Codex CLI crashes (`no agent_message event` — the CLI died before
+producing a reply, a harness failure rather than a task failure) spread almost evenly
+across Codex's four arms (66/64/64/62), 7 timeouts, 6 Claude CLI network errors, and 3
+Claude attempts hard-failed by the contamination gate. Because the Codex crashes land
+near-uniformly on every arm, excluding them doesn't bias any within-agent comparison. All
+272 rows remain in the file for inspection.
+
+Separately, 13 fetches (across 7 otherwise-valid attempts: 1 claude/html, 6 codex/html,
+4 codex/md, 2 codex/md-link) invoked curl with a shell variable in place of a literal URL,
+so the audit could not statically confirm the host. They are surfaced in the report's
+`unaudited` column rather than silently passed. Manual inspection of all seven transcripts
+confirms each such command builds its URLs from the proxy's own sitemap or `llms.txt`
+(loops over matches anchored to `http://127.0.0.1:<port>/...`), so all 13 resolve to the
+proxy.
 
 ## What the 404s actually are
 
@@ -84,10 +105,10 @@ constructing `.md` paths), so adding the index pays off even on the clean metric
 md → md-link cuts verified wrong guesses roughly 4–8×. "It's the index, not the markdown"
 holds up.
 
-Regenerate with `python analysis/breakdown_404.py jobs/full dataset/full.json --per-agent
---inventory data/full/page-inventory.json` (needs the run's proxy logs in
-`jobs/full/logs/`, which are not committed; `data/full/page-inventory.json` freezes the
-July 2026 page inventories so the classification is reproducible after sites drift).
+Regenerate with `python analysis/breakdown_404.py data/full dataset/full.json --per-agent
+--inventory data/full/page-inventory.json`. Both inputs ship in the repo: the run's proxy
+logs are committed under `data/full/logs/`, and `data/full/page-inventory.json` freezes
+the July 2026 page inventories so the classification is reproducible after sites drift.
 
 ## Takeaways
 
@@ -110,6 +131,15 @@ July 2026 page inventories so the classification is reproducible after sites dri
   Questions with more than one valid answer page must list every acceptable path, or a
   correct answer is scored wrong. Since accuracy sits at 94–99% across arms, any such
   undercount is small and applies equally to every arm.
+- **Command-line contamination audit.** The audit recognizes fetches by binary name
+  (`curl`, `wget`, …) in transcript commands. A fetch made through a language runtime
+  (e.g. `python -c`) would not be attributed, and a curl whose URL comes from a shell
+  variable is counted as `unaudited` rather than resolved (13 such fetches in this run,
+  all manually verified on-proxy — see "Attempts and exclusions"). Claude cannot make
+  unattributed fetches (tool-restricted to `curl`); for Codex, whose sandbox needs
+  network access to reach the proxy, the gate is best-effort. The core 404/fetch metrics
+  are unaffected either way: they are counted from the proxy's own logs, which record
+  only traffic that actually reached the proxy.
 
 ## Significance (site-clustered, n=20 paired)
 

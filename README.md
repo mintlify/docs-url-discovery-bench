@@ -50,6 +50,8 @@ regenerable without re-running anything.
 ```bash
 python analysis/stats.py data/full/results.jsonl   # aggregate table + site-clustered significance
 python -m url_discovery_bench.report data/full      # same aggregate table
+python analysis/breakdown_404.py data/full dataset/full.json --per-agent \
+  --inventory data/full/page-inventory.json          # 404 composition (proxy logs + frozen inventory, both committed)
 ```
 
 ### Tier 1: run it on your own docs (live, minutes)
@@ -85,8 +87,11 @@ Every attempt's transcript is audited for commands containing URLs whose host is
 proxy (`url_discovery_bench/audit.py`). Any hit hard-fails the attempt: it is recorded as an
 `error: "contaminated"` row with the offending URLs, excluded from the report, and retried
 on resume. Claude is additionally tool-restricted to `Bash(curl:*)` with WebFetch/WebSearch
-disallowed; Codex has no per-tool allowlist (its sandbox needs network to reach the proxy),
-so the audit gate is the enforcement there.
+disallowed and MCP servers disabled; Codex has no per-tool allowlist (its sandbox needs
+network to reach the proxy), so the audit gate is the enforcement there. Commands whose URL
+can't be statically resolved (e.g. `curl "$u"` in a loop) are counted in the report's
+`unaudited` column rather than silently passed; the audit's scope and limits are spelled
+out in [`RESULTS.md`](RESULTS.md#limitations).
 
 ## Snapshots
 
@@ -115,9 +120,9 @@ url_discovery_bench/snapshot.py       # snapshot read/write + live fetch
 url_discovery_bench/snapshot_crawl.py # crawl a site's pages into snapshots/
 url_discovery_bench/probe.py          # check whether a site negotiates markdown + serves llms.txt
 analysis/stats.py     # aggregate + site-clustered paired significance (Wilcoxon + paired t)
-analysis/breakdown_404.py # classify each 404 against the site's real page list (needs jobs/<job>/logs)
+analysis/breakdown_404.py # classify each 404 against the site's real page list (reads <job>/logs)
 dataset/              # sites + question -> expected-path ground truth; example.json is a template
-data/full/            # committed raw results of the full run (results.jsonl)
+data/full/            # committed full-run artifacts: results.jsonl, proxy logs, frozen page inventory
 jobs/                 # run outputs (gitignored): results.jsonl, proxy logs, transcripts
 ```
 
