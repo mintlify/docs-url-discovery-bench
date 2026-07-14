@@ -172,10 +172,10 @@ change the direction of any comparison.
 
 `404-adj` = adjusted 404s per task; `tok` = mean input tokens (k). Regenerate with
 `python analysis/multimodel.py` (reads the committed `data/full` + `data/multimodel`).
-Like `data/full`, the `data/multimodel` files keep genuine failures for inspection (GPT-5.6
-logged 155 `no_agent_message` CLI crashes, Opus one timeout — all excluded from the tables
-above); rate-limit retries from the constrained replay run are an execution artifact, not a
-benchmark failure, and are not committed.
+Like `data/full/results.jsonl`, `data/multimodel/results.jsonl` keeps genuine failures for
+inspection (GPT-5.6 logged 155 `no_agent_message` CLI crashes, Opus one timeout — all
+excluded from the tables above); rate-limit retries from the constrained replay run are an
+execution artifact, not a benchmark failure, and are not committed.
 
 | model | arm | acc % | 404-adj | tok (k) |
 | --- | --- | --- | --- | --- |
@@ -213,7 +213,7 @@ md-link` is significant on 19/20 sites, every other contrast on 20/20:
 | GPT-5.6 | html → md-link | −6.78 | 20/20 | 1.9e-6 |
 | GPT-5.6 | md → md-link (index only) | −1.71 | 20/20 | 1.9e-6 |
 
-Regenerate with `python analysis/stats.py data/full/results.jsonl data/multimodel/*.jsonl
+Regenerate with `python analysis/stats.py data/full/results.jsonl data/multimodel/results.jsonl
 --by-model`.
 
 Across all five models and 20 sites, `md-link` (Mintlify's production behavior) is the

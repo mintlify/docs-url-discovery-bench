@@ -1,7 +1,7 @@
 """Per-model, per-arm table across every model in the study.
 
 Reads the committed core run (data/full/results.jsonl — claude-sonnet-5 + gpt-5.5,
-record mode) and the replication runs (data/multimodel/*.jsonl — claude-opus-4-8,
+record mode) and the replication run (data/multimodel/results.jsonl — claude-opus-4-8,
 claude-fable-5, gpt-5.6-sol, replay mode) and prints one block per model.
 
     python analysis/multimodel.py
@@ -11,7 +11,6 @@ the frozen snapshot never captured, which returns a synthetic 404) so the number
 reflects genuine navigation/negotiation 404s only.
 """
 
-import glob
 import json
 import os
 from collections import defaultdict
@@ -28,8 +27,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def load():
-    files = [os.path.join(ROOT, "data/full/results.jsonl")]
-    files += sorted(glob.glob(os.path.join(ROOT, "data/multimodel/*.jsonl")))
+    files = [
+        os.path.join(ROOT, "data/full/results.jsonl"),
+        os.path.join(ROOT, "data/multimodel/results.jsonl"),
+    ]
     groups = defaultdict(list)
     for path in files:
         if not os.path.exists(path):

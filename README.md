@@ -53,7 +53,7 @@ python -m url_discovery_bench.report data/full      # same aggregate table
 python analysis/breakdown_404.py data/full dataset/full.json --per-agent \
   --inventory data/full/page-inventory.json          # 404 composition (proxy logs + frozen inventory, both committed)
 python analysis/multimodel.py                       # per-model table across all five models
-python analysis/stats.py data/full/results.jsonl data/multimodel/*.jsonl --by-model  # per-model significance
+python analysis/stats.py data/full/results.jsonl data/multimodel/results.jsonl --by-model  # per-model significance
 ```
 
 ### Tier 1: run it on your own docs (live, minutes)
@@ -126,7 +126,7 @@ analysis/multimodel.py # per-model per-arm table across the core + replication r
 analysis/breakdown_404.py # classify each 404 against the site's real page list (reads <job>/logs)
 dataset/              # sites + question -> expected-path ground truth; example.json is a template
 data/full/            # committed core-run artifacts (sonnet-5 + gpt-5.5, record mode): results.jsonl, proxy logs, frozen page inventory
-data/multimodel/      # committed replication results: opus-4.8, fable-5, gpt-5.6 (replay mode), one file per model
+data/multimodel/      # committed replication results (results.jsonl): opus-4.8, fable-5, gpt-5.6, replay mode
 jobs/                 # run outputs (gitignored): results.jsonl, proxy logs, transcripts
 ```
 
