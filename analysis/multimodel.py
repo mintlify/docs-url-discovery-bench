@@ -1,7 +1,7 @@
 """Per-model, per-arm table across every model in the study.
 
-Reads the committed core run (data/full/results.jsonl — claude-sonnet-5 + gpt-5.5,
-record mode) and the replication run (data/multimodel/results.jsonl — claude-opus-4-8,
+Reads the committed core run (data/full/results.jsonl: claude-sonnet-5 + gpt-5.5,
+record mode) and the replication run (data/multimodel/results.jsonl: claude-opus-4-8,
 claude-fable-5, gpt-5.6-sol, replay mode) and prints one block per model.
 
     python analysis/multimodel.py

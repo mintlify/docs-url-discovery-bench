@@ -11,7 +11,7 @@ Claude Code 2.1.202 (recorded in each transcript's `init` event). The Codex CLI 
 was not captured for this run — a gap; the harness now records both CLIs' versions into
 every results row. Models and upstream content both drift, so the committed
 `data/full/results.jsonl`, not a live re-run, is what regenerates every table below. Three
-further models (Opus 4.8, Fable 5, GPT-5.6) were run for replication — see
+further models (Opus 4.8, Fable 5, GPT-5.6) were run for replication; see
 [Replication across five models](#replication-across-five-models).
 
 Any table below regenerates with `python -m url_discovery_bench.report data/full`.
@@ -165,15 +165,15 @@ The core run above is two models in `record` mode. To check the result isn't a q
 one model family, three more were run over the same 20 sites × 5 questions × 4 arms × 3
 attempts (n=300/cell): **Claude Opus 4.8, Claude Fable 5, and GPT-5.6** (`gpt-5.6-sol`).
 These ran in `replay` mode against the frozen July 2026 snapshots, so `404-adj` below
-subtracts `snapshotMisses` — the replay-only artifact where an agent reaches a path the
-crawl never captured and gets a synthetic 404 — leaving genuine navigation/negotiation
+subtracts `snapshotMisses`, the replay-only artifact where an agent reaches a path the
+crawl never captured and gets a synthetic 404, leaving genuine navigation/negotiation
 404s only. The artifact is small (0.1–0.6/task) and lands on every arm, so it doesn't
 change the direction of any comparison.
 
 `404-adj` = adjusted 404s per task; `tok` = mean input tokens (k). Regenerate with
 `python analysis/multimodel.py` (reads the committed `data/full` + `data/multimodel`).
 Like `data/full/results.jsonl`, `data/multimodel/results.jsonl` keeps genuine failures for
-inspection (GPT-5.6 logged 155 `no_agent_message` CLI crashes, Opus one timeout — all
+inspection (GPT-5.6 logged 155 `no_agent_message` CLI crashes and Opus one timeout, all
 excluded from the tables above); rate-limit retries from the constrained replay run are an
 execution artifact, not a benchmark failure, and are not committed.
 
@@ -196,11 +196,11 @@ Same shape as the core two, on every model:
   (accuracy moves within noise). The model that over-explores raw HTML most (GPT-5.6, 6.79
   404s/task) gains the most.
 - **`md-inline` is never worth it.** It matches `md-link`'s accuracy and 404s but costs the
-  same or more tokens every time — Fable 201k vs 140k, Opus 154k vs 149k — so inlining the
+  same or more tokens every time (Fable 201k vs 140k, Opus 154k vs 149k), so inlining the
   full index into every page is pure overhead once the link exists.
 
 The site-clustered test holds for the three new models exactly as it does for the core
-two — raw 404s/task (unadjusted, same as the core significance table), paired across the
+two, on raw 404s/task (unadjusted, same as the core significance table), paired across the
 20 sites. The `snapshotMisses` artifact is too small to flip any result: Opus `html →
 md-link` is significant on 19/20 sites, every other contrast on 20/20:
 
