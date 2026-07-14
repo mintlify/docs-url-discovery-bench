@@ -216,5 +216,4 @@ md-link` is significant on 19/20 sites, every other contrast on 20/20:
 Regenerate with `python analysis/stats.py data/full/results.jsonl data/multimodel/results.jsonl
 --by-model`.
 
-Across all five models and 20 sites, `md-link` (Mintlify's production behavior) is the
-efficiency winner: near-zero 404s, lowest-or-tied tokens, no accuracy cost.
+Across all five models and 20 sites, `md-link` is the efficiency winner.
