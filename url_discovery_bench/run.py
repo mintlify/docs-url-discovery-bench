@@ -1,5 +1,6 @@
 import argparse
 import json
+import subprocess
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -25,6 +26,14 @@ def build_prompt(docs_url: str, question: str) -> str:
         f"When you have found the page, reply with its URL on the final line in exactly this form:\n"
         f"ANSWER: <url>"
     )
+
+
+def cli_version(binary: str) -> str:
+    try:
+        out = subprocess.run([binary, "--version"], capture_output=True, text=True, timeout=30)
+        return out.stdout.strip() or out.stderr.strip() or "unknown"
+    except Exception:
+        return "unknown"
 
 
 def read_proxy_log(log_file: Path) -> dict:
@@ -74,6 +83,9 @@ def main() -> None:
     for agent in agents:
         if agent not in RUNNERS:
             raise SystemExit(f"unknown agent {agent}")
+    cli_versions = {agent: cli_version(agent) for agent in agents}
+    for agent, version in cli_versions.items():
+        print(f"{agent} CLI: {version}")
 
     job_name = args.job or datetime.now().strftime("%Y-%m-%dT%H-%M-%S")
     job_dir = Path("jobs") / job_name
@@ -149,7 +161,8 @@ def main() -> None:
             append_row({
                 "site": site["name"], "task": task["id"], "arm": a["arm"], "agent": a["agent"],
                 "attempt": a["n"], "correct": g["correct"], "offProxy": g["off_proxy"],
-                "answerUrl": g["answer_url"], "model": result.model, "expected": task.get("expected"),
+                "answerUrl": g["answer_url"], "model": result.model,
+                "cliVersion": cli_versions[a["agent"]], "expected": task.get("expected"),
                 "fetches": log["fetches"], "notFound": log["notFound"], "turns": result.turns,
                 "inputTokens": result.input_tokens, "outputTokens": result.output_tokens,
                 "durationMs": result.duration_ms, "costUsd": result.cost_usd,
