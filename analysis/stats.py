@@ -7,17 +7,20 @@ from scipy import stats
 
 ARMS = ["html", "md", "md-link", "md-inline"]
 CONTRASTS = [("html", "md-link"), ("md", "md-link"), ("html", "md-inline")]
+GROUP_KEY = "agent"  # flipped to "model" by --by-model
 
 
-def load(path):
-    rows = [json.loads(line) for line in open(path) if line.strip()]
+def load(paths):
+    rows = []
+    for path in paths:
+        rows += [json.loads(line) for line in open(path) if line.strip()]
     return [r for r in rows if not r.get("error")]
 
 
 def aggregate(ok):
     groups = defaultdict(list)
     for r in ok:
-        groups[(r["agent"], r["arm"])].append(r)
+        groups[(r[GROUP_KEY], r["arm"])].append(r)
     print("=" * 78)
     print("Per agent / format")
     print("=" * 78)
@@ -37,16 +40,16 @@ def aggregate(ok):
     print()
 
 
-def site_means(ok, agent, arm, metric):
+def site_means(ok, group, arm, metric):
     by_site = defaultdict(list)
     for r in ok:
-        if r["agent"] == agent and r["arm"] == arm:
+        if r[GROUP_KEY] == group and r["arm"] == arm:
             by_site[r["site"]].append(r[metric])
     return {s: float(np.mean(v)) for s, v in by_site.items()}
 
 
-def paired(ok, agent, a, b, metric):
-    ma, mb = site_means(ok, agent, a, metric), site_means(ok, agent, b, metric)
+def paired(ok, group, a, b, metric):
+    ma, mb = site_means(ok, group, a, metric), site_means(ok, group, b, metric)
     sites = [s for s in ma if s in mb]
     x = np.array([ma[s] for s in sites])
     y = np.array([mb[s] for s in sites])
@@ -65,18 +68,22 @@ def significance(ok, metric):
     print("=" * 78)
     print(f"Significance — {label} (site-clustered, paired across sites)")
     print("=" * 78)
-    print(f"{'agent':7} {'contrast':22} {'Δ/task':>8} {'improved':>10} {'wilcoxon p':>12} {'paired-t p':>12}")
-    for agent in sorted({r["agent"] for r in ok}):
+    print(f"{GROUP_KEY:12} {'contrast':22} {'Δ/task':>8} {'improved':>10} {'wilcoxon p':>12} {'paired-t p':>12}")
+    for group in sorted({r[GROUP_KEY] for r in ok}):
         for a, b in CONTRASTS:
-            n, delta, improved, w_p, t_p = paired(ok, agent, a, b, metric)
-            print(f"{agent:7} {a + ' -> ' + b:22} {delta:>8.2f} {str(improved) + '/' + str(n):>10} {w_p:>12.1e} {t_p:>12.1e}")
+            n, delta, improved, w_p, t_p = paired(ok, group, a, b, metric)
+            print(f"{group:12} {a + ' -> ' + b:22} {delta:>8.2f} {str(improved) + '/' + str(n):>10} {w_p:>12.1e} {t_p:>12.1e}")
     print()
 
 
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else "data/full/results.jsonl"
-    ok = load(path)
-    print(f"\nLoaded {len(ok)} valid attempts from {path}\n")
+    global GROUP_KEY
+    args = [a for a in sys.argv[1:] if a != "--by-model"]
+    if "--by-model" in sys.argv:
+        GROUP_KEY = "model"
+    paths = args or ["data/full/results.jsonl"]
+    ok = load(paths)
+    print(f"\nLoaded {len(ok)} valid attempts from {', '.join(paths)} (grouped by {GROUP_KEY})\n")
     aggregate(ok)
     significance(ok, "notFound")
     significance(ok, "fetches")

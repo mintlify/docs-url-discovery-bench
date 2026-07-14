@@ -8,7 +8,7 @@ whether content negotiation (markdown for agents) and `llms.txt` reduce wasted f
 ## Finding
 
 Across 20 Mintlify docs sites and two agents (Claude Code on Sonnet 5, Codex on GPT-5.5),
-serving an `llms.txt` index eliminates ~90%+ of 404s versus raw HTML. The main finding is that it's the index, not the markdown, that does it. Full numbers and significance are in [`RESULTS.md`](RESULTS.md).
+serving an `llms.txt` index eliminates ~90%+ of 404s versus raw HTML. The main finding is that it's the index, not the markdown, that does it. It replicates on three further models — Opus 4.8, Fable 5, and GPT-5.6 — same direction on 19–20 of 20 sites per model. Full numbers and significance are in [`RESULTS.md`](RESULTS.md).
 
 ## Arms
 
@@ -52,6 +52,8 @@ python analysis/stats.py data/full/results.jsonl   # aggregate table + site-clus
 python -m url_discovery_bench.report data/full      # same aggregate table
 python analysis/breakdown_404.py data/full dataset/full.json --per-agent \
   --inventory data/full/page-inventory.json          # 404 composition (proxy logs + frozen inventory, both committed)
+python analysis/multimodel.py                       # per-model table across all five models
+python analysis/stats.py data/full/results.jsonl data/multimodel/*.jsonl --by-model  # per-model significance
 ```
 
 ### Tier 1: run it on your own docs (live, minutes)
@@ -119,10 +121,12 @@ url_discovery_bench/report.py         # per-arm aggregate table
 url_discovery_bench/snapshot.py       # snapshot read/write + live fetch
 url_discovery_bench/snapshot_crawl.py # crawl a site's pages into snapshots/
 url_discovery_bench/probe.py          # check whether a site negotiates markdown + serves llms.txt
-analysis/stats.py     # aggregate + site-clustered paired significance (Wilcoxon + paired t)
+analysis/stats.py     # aggregate + site-clustered paired significance (Wilcoxon + paired t); --by-model to group by model
+analysis/multimodel.py # per-model per-arm table across the core + replication runs
 analysis/breakdown_404.py # classify each 404 against the site's real page list (reads <job>/logs)
 dataset/              # sites + question -> expected-path ground truth; example.json is a template
-data/full/            # committed full-run artifacts: results.jsonl, proxy logs, frozen page inventory
+data/full/            # committed core-run artifacts (sonnet-5 + gpt-5.5, record mode): results.jsonl, proxy logs, frozen page inventory
+data/multimodel/      # committed replication results: opus-4.8, fable-5, gpt-5.6 (replay mode), one file per model
 jobs/                 # run outputs (gitignored): results.jsonl, proxy logs, transcripts
 ```
 

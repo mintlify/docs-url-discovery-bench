@@ -10,7 +10,9 @@ Full run: July 2026, on `claude-sonnet-5` and `gpt-5.5` as of then. CLI versions
 Claude Code 2.1.202 (recorded in each transcript's `init` event). The Codex CLI version
 was not captured for this run — a gap; the harness now records both CLIs' versions into
 every results row. Models and upstream content both drift, so the committed
-`data/full/results.jsonl`, not a live re-run, is what regenerates every table below.
+`data/full/results.jsonl`, not a live re-run, is what regenerates every table below. Three
+further models (Opus 4.8, Fable 5, GPT-5.6) were run for replication — see
+[Replication across five models](#replication-across-five-models).
 
 Any table below regenerates with `python -m url_discovery_bench.report data/full`.
 
@@ -156,3 +158,59 @@ the July 2026 page inventories so the classification is reproducible after sites
 | codex | md → md-link (index only) | −1.90 | 20/20 | 1.9e-6 | 2.3e-4 |
 
 *Method: each site collapsed to one number per format, then paired across the 20 sites; Wilcoxon signed-rank primary (counts aren't normal), paired t as backstop (borderline on Codex fetches, where outliers inflate variance).*
+
+## Replication across five models
+
+The core run above is two models in `record` mode. To check the result isn't a quirk of
+one model family, three more were run over the same 20 sites × 5 questions × 4 arms × 3
+attempts (n=300/cell): **Claude Opus 4.8, Claude Fable 5, and GPT-5.6** (`gpt-5.6-sol`).
+These ran in `replay` mode against the frozen July 2026 snapshots, so `404-adj` below
+subtracts `snapshotMisses` — the replay-only artifact where an agent reaches a path the
+crawl never captured and gets a synthetic 404 — leaving genuine navigation/negotiation
+404s only. The artifact is small (0.1–0.6/task) and lands on every arm, so it doesn't
+change the direction of any comparison.
+
+`404-adj` = adjusted 404s per task; `tok` = mean input tokens (k). Regenerate with
+`python analysis/multimodel.py` (reads the committed `data/full` + `data/multimodel`).
+
+| model | arm | acc % | 404-adj | tok (k) |
+| --- | --- | --- | --- | --- |
+| Opus 4.8 | html | 98.3 | 2.11 | 207 |
+| Opus 4.8 | md-link | 98.3 | **0.08** | **149** |
+| Opus 4.8 | md-inline | 98.3 | 0.06 | 154 |
+| Fable 5 | html | 99.7 | 1.13 | 188 |
+| Fable 5 | md-link | 99.3 | **0.00** | **140** |
+| Fable 5 | md-inline | 100.0 | 0.00 | 201 |
+| GPT-5.6 | html | 94.0 | 6.79 | 220 |
+| GPT-5.6 | md-link | 96.7 | **0.02** | **96** |
+| GPT-5.6 | md-inline | 98.3 | 0.00 | 96 |
+
+Same shape as the core two, on every model:
+
+- **`html → md-link` drops 404s to near-zero** (2.11→0.08, 1.13→0.00, 6.79→0.02) and cuts
+  input tokens 26–56% (Opus −28%, Fable −26%, GPT-5.6 −56%), with **no accuracy cost**
+  (accuracy moves within noise). The model that over-explores raw HTML most (GPT-5.6, 6.79
+  404s/task) gains the most.
+- **`md-inline` is never worth it.** It matches `md-link`'s accuracy and 404s but costs the
+  same or more tokens every time — Fable 201k vs 140k, Opus 154k vs 149k — so inlining the
+  full index into every page is pure overhead once the link exists.
+
+The site-clustered test holds for the three new models exactly as it does for the core
+two — raw 404s/task (unadjusted, same as the core significance table), paired across the
+20 sites. The `snapshotMisses` artifact is too small to flip any result: Opus `html →
+md-link` is significant on 19/20 sites, every other contrast on 20/20:
+
+| model | contrast | Δ/task | sites improved | Wilcoxon p |
+| --- | --- | --- | --- | --- |
+| Opus 4.8 | html → md-link | −2.27 | 19/20 | 3.8e-6 |
+| Opus 4.8 | md → md-link (index only) | −3.85 | 20/20 | 1.9e-6 |
+| Fable 5 | html → md-link | −1.20 | 20/20 | 1.9e-6 |
+| Fable 5 | md → md-link (index only) | −1.33 | 20/20 | 1.9e-6 |
+| GPT-5.6 | html → md-link | −6.78 | 20/20 | 1.9e-6 |
+| GPT-5.6 | md → md-link (index only) | −1.71 | 20/20 | 1.9e-6 |
+
+Regenerate with `python analysis/stats.py data/full/results.jsonl data/multimodel/*.jsonl
+--by-model`.
+
+Across all five models and 20 sites, `md-link` (Mintlify's production behavior) is the
+efficiency winner: near-zero 404s, lowest-or-tied tokens, no accuracy cost.
