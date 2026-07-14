@@ -55,6 +55,8 @@ def run_claude(prompt: str, opts: AgentRunOpts) -> AgentResult:
         result = next((e for e in events if e.get("type") == "result"), None)
         if result is None:
             raise RuntimeError(f"no result event (exit {r.code}): {r.stderr[:500]}")
+        if result.get("is_error") or result.get("api_error_status"):
+            raise RuntimeError(f"api error {result.get('api_error_status')}: {str(result.get('result',''))[:200]}")
         usage = result.get("usage") or {}
         commands = []
         for e in events:
