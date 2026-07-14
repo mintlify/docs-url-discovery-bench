@@ -180,20 +180,20 @@ execution artifact, not a benchmark failure, and are not committed.
 | model | arm | acc % | 404-adj | tok (k) |
 | --- | --- | --- | --- | --- |
 | Opus 4.8 | html | 98.3 | 2.11 | 207 |
-| Opus 4.8 | md-link | 98.3 | **0.08** | **149** |
+| Opus 4.8 | md-link | 98.3 | 0.08 | 149 |
 | Opus 4.8 | md-inline | 98.3 | 0.06 | 154 |
 | Fable 5 | html | 99.7 | 1.13 | 188 |
-| Fable 5 | md-link | 99.3 | **0.00** | **140** |
+| Fable 5 | md-link | 99.3 | 0.00 | 140 |
 | Fable 5 | md-inline | 100.0 | 0.00 | 201 |
 | GPT-5.6 | html | 94.0 | 6.79 | 220 |
-| GPT-5.6 | md-link | 96.7 | **0.02** | **96** |
+| GPT-5.6 | md-link | 96.7 | 0.02 | 96 |
 | GPT-5.6 | md-inline | 98.3 | 0.00 | 96 |
 
 Same shape as the core two, on every model:
 
 - **`html → md-link` drops 404s to near-zero** (2.11→0.08, 1.13→0.00, 6.79→0.02) and cuts
-  input tokens 26–56% (Opus −28%, Fable −26%, GPT-5.6 −56%), with **no accuracy cost**
-  (accuracy moves within noise). The model that over-explores raw HTML most (GPT-5.6, 6.79
+  input tokens 26–56% (Opus −28%, Fable −26%, GPT-5.6 −56%), with no accuracy cost
+  (accuracy barely moves). The model that over-explores raw HTML most (GPT-5.6, 6.79
   404s/task) gains the most.
 - **`md-inline` is never worth it.** It matches `md-link`'s accuracy and 404s but costs the
   same or more tokens every time (Fable 201k vs 140k, Opus 154k vs 149k), so inlining the
