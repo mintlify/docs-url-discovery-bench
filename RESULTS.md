@@ -172,6 +172,10 @@ change the direction of any comparison.
 
 `404-adj` = adjusted 404s per task; `tok` = mean input tokens (k). Regenerate with
 `python analysis/multimodel.py` (reads the committed `data/full` + `data/multimodel`).
+Like `data/full`, the `data/multimodel` files keep genuine failures for inspection (GPT-5.6
+logged 155 `no_agent_message` CLI crashes, Opus one timeout — all excluded from the tables
+above); rate-limit retries from the constrained replay run are an execution artifact, not a
+benchmark failure, and are not committed.
 
 | model | arm | acc % | 404-adj | tok (k) |
 | --- | --- | --- | --- | --- |
