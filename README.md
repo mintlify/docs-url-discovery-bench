@@ -132,7 +132,7 @@ For a snapshot ID such as `2026-08-21-production`:
 python capture-indexes.py --dataset dataset/llms-v2.json --variant v1 \
   --snapshot-id 2026-08-21-production
 python -m url_discovery_bench.snapshot_crawl --dataset dataset/llms-v2.json \
-  --dir snapshots/2026-08-21-production
+  --dir snapshots/2026-08-21-production --snapshot-id 2026-08-21-production
 
 # 2. Enable v2 for one canary subdomain, retrigger the same content revision, and capture
 #    its real root plus every advertised /_llms/*.md child. Repeat per canary, then disable.

@@ -2,6 +2,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -53,7 +54,29 @@ def response_sha256(metadata: dict, path: str) -> Optional[str]:
     return None
 
 
-def capture_site(site: dict, variant: str, output_dir: Path, snapshot_id: str) -> None:
+def git_commit() -> str:
+    result = subprocess.run(
+        ["git", "rev-parse", "HEAD"], capture_output=True, text=True, timeout=30
+    )
+    return result.stdout.strip() or "unknown"
+
+
+def git_dirty() -> bool:
+    result = subprocess.run(
+        ["git", "status", "--porcelain"], capture_output=True, text=True, timeout=30
+    )
+    return bool(result.stdout.strip())
+
+
+def capture_site(
+    site: dict,
+    variant: str,
+    output_dir: Path,
+    snapshot_id: str,
+    dataset_sha256: str,
+    benchmark_commit: str,
+    benchmark_dirty: bool,
+) -> None:
     root_path = site.get("classificationRoot", site["basePath"] + "/llms.txt")
     entrypoints = site.get("indexEntrypoints", [root_path])
     scope_prefix = site["basePath"] + "/_llms/"
@@ -143,6 +166,10 @@ def capture_site(site: dict, variant: str, output_dir: Path, snapshot_id: str) -
         "schemaVersion": 1,
         "capturedAt": datetime.now(timezone.utc).isoformat(),
         "snapshotId": snapshot_id,
+        "datasetSha256": dataset_sha256,
+        "benchmarkCommit": benchmark_commit,
+        "benchmarkDirty": benchmark_dirty,
+        "expectedFeatureFlagState": "disabled" if variant == "v1" else "enabled",
         "site": site["name"],
         "target": site["target"],
         "basePath": site["basePath"],
@@ -179,7 +206,14 @@ def main() -> None:
     parser.add_argument("--sites")
     args = parser.parse_args()
 
-    dataset = json.loads(Path(args.dataset).read_text(encoding="utf-8"))
+    dataset_path = Path(args.dataset)
+    dataset_bytes = dataset_path.read_bytes()
+    dataset = json.loads(dataset_bytes)
+    dataset_sha256 = hashlib.sha256(dataset_bytes).hexdigest()
+    benchmark_commit = git_commit()
+    benchmark_dirty = git_dirty()
+    if benchmark_commit == "unknown" or benchmark_dirty:
+        raise SystemExit("index capture requires a clean, committed benchmark worktree")
     sites = dataset["sites"]
     if args.sites:
         wanted = set(args.sites.split(","))
@@ -190,7 +224,15 @@ def main() -> None:
     failures = []
     for site in sites:
         try:
-            capture_site(site, args.variant, Path(args.output_dir), args.snapshot_id)
+            capture_site(
+                site,
+                args.variant,
+                Path(args.output_dir),
+                args.snapshot_id,
+                dataset_sha256,
+                benchmark_commit,
+                benchmark_dirty,
+            )
         except Exception as error:
             failures.append(f"{site['name']}: {error}")
             print(f"FAIL {site['name']}: {error}")

@@ -64,7 +64,12 @@ def sha256_file(path: Path) -> str:
 
 
 def validate_index_bundle(
-    bundle_root: Path, site: dict, variant: str, snapshot_id: str
+    bundle_root: Path,
+    site: dict,
+    variant: str,
+    snapshot_id: str,
+    dataset_sha256: str,
+    benchmark_commit: str,
 ) -> None:
     bundle_dir = bundle_root / site["name"] / variant
     metadata_path = bundle_dir / "metadata.json"
@@ -75,6 +80,10 @@ def validate_index_bundle(
         "site": site["name"],
         "variant": variant,
         "snapshotId": snapshot_id,
+        "datasetSha256": dataset_sha256,
+        "benchmarkCommit": benchmark_commit,
+        "benchmarkDirty": False,
+        "expectedFeatureFlagState": "disabled" if variant == "v1" else "enabled",
     }
     mismatches = [
         key
@@ -100,6 +109,45 @@ def validate_index_bundle(
         actual_sha256 = hashlib.sha256(raw).hexdigest()
         if actual_sha256 != response.get("sha256"):
             raise SystemExit(f"index bundle response hash mismatch: {path}")
+
+
+def validate_page_snapshots(
+    snapshot_root: Path,
+    site: dict,
+    snapshot_id: str,
+    dataset_sha256: str,
+) -> str:
+    site_dir = snapshot_root / site["name"]
+    metadata_path = site_dir / "metadata.json"
+    if not metadata_path.exists():
+        raise SystemExit(f"missing page snapshot metadata: {metadata_path}")
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    expected_metadata = {
+        "site": site["name"],
+        "snapshotId": snapshot_id,
+        "datasetSha256": dataset_sha256,
+    }
+    mismatches = [
+        key
+        for key, expected in expected_metadata.items()
+        if metadata.get(key) != expected
+    ]
+    if mismatches:
+        joined = ", ".join(mismatches)
+        raise SystemExit(f"page snapshot metadata mismatch ({joined}): {metadata_path}")
+    if metadata.get("validationErrors"):
+        raise SystemExit(f"page snapshots have validation errors: {metadata_path}")
+    if not metadata.get("responses"):
+        raise SystemExit(f"page snapshot manifest has no responses: {metadata_path}")
+
+    for response in metadata["responses"]:
+        relative = Path(response.get("file", ""))
+        if not relative.parts or relative.is_absolute() or ".." in relative.parts:
+            raise SystemExit(f"page snapshot manifest has an invalid file: {metadata_path}")
+        path = site_dir / relative
+        if not path.exists() or sha256_file(path) != response.get("sha256"):
+            raise SystemExit(f"page snapshot hash mismatch: {path}")
+    return sha256_file(metadata_path)
 
 
 def read_proxy_log(log_file: Path) -> dict:
@@ -145,6 +193,9 @@ def main() -> None:
 
     dataset_path = Path(args.dataset)
     dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
+    dataset_sha256 = sha256_file(dataset_path)
+    benchmark_commit = git_commit()
+    benchmark_dirty = git_dirty()
     sites = dataset["sites"]
     if args.sites:
         wanted = set(args.sites.split(","))
@@ -177,13 +228,27 @@ def main() -> None:
         if not args.snapshot_id:
             raise SystemExit("paired v1/v2 arms require --snapshot-id")
         bundle_root = Path(args.index_bundle_dir)
+        snapshot_root = Path(args.snapshot_dir)
+        page_snapshot_hashes = {}
         for site in sites:
+            page_snapshot_hashes[site["name"]] = validate_page_snapshots(
+                snapshot_root,
+                site,
+                args.snapshot_id,
+                dataset_sha256,
+            )
             for variant in paired_variants:
-                validate_index_bundle(bundle_root, site, variant, args.snapshot_id)
+                validate_index_bundle(
+                    bundle_root,
+                    site,
+                    variant,
+                    args.snapshot_id,
+                    dataset_sha256,
+                    benchmark_commit,
+                )
+    else:
+        page_snapshot_hashes = {}
     cli_versions = {agent: cli_version(agent) for agent in agents}
-    benchmark_commit = git_commit()
-    benchmark_dirty = git_dirty()
-    dataset_sha256 = sha256_file(dataset_path)
     for agent, version in cli_versions.items():
         print(f"{agent} CLI: {version}")
 
@@ -202,6 +267,7 @@ def main() -> None:
         "snapshotDir": args.snapshot_dir,
         "snapshotId": args.snapshot_id,
         "indexBundleDir": args.index_bundle_dir,
+        "pageSnapshotHashes": page_snapshot_hashes,
         "arms": arms,
         "agents": agents,
         "attempts": args.attempts,
@@ -306,6 +372,7 @@ def main() -> None:
                 if bundle_metadata and bundle_metadata.exists()
                 else None
             ),
+            "pageSnapshotSha256": page_snapshot_hashes.get(site["name"]),
         }
         proxy = None
         try:

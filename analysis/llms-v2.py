@@ -112,6 +112,7 @@ def metadata_errors(rows: list[dict], dataset_sha256: str) -> list[str]:
         "datasetSha256",
         "snapshotId",
         "indexBundleSha256",
+        "pageSnapshotSha256",
         "model",
         "cliVersion",
     )
@@ -130,6 +131,7 @@ def metadata_errors(rows: list[dict], dataset_sha256: str) -> list[str]:
         errors.append("one or more valid attempts do not match the analyzed dataset")
     for key_fields, value_field in (
         (("site", "arm"), "indexBundleSha256"),
+        (("site",), "pageSnapshotSha256"),
         (("agent",), "model"),
         (("agent",), "cliVersion"),
     ):
