@@ -100,7 +100,7 @@ def capture_site(
     child_scopes = set()
 
     probe_path = expected_paths(site["tasks"][0], site)[0]
-    probe_response = fetch_live(site["target"], "md", probe_path)
+    probe_response = fetch_live(site["target"], "html", probe_path)
     if probe_response.status != 200:
         raise RuntimeError(f"{site['name']} source probe returned {probe_response.status}")
     probe_text = body_text(probe_response.body)
