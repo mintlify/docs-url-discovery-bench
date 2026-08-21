@@ -106,11 +106,13 @@ def capture_site(
     probe_text = body_text(probe_response.body)
     probe_headers = normalized_headers(probe_response.headers)
     probe_sha256 = hashlib.sha256(probe_text.encode("utf-8")).hexdigest()
-    probe_revision = (
-        probe_headers.get("x-version")
-        or probe_headers.get("etag")
-        or f"sha256:{probe_sha256}"
-    )
+    probe_revision_parts = []
+    if probe_headers.get("x-version"):
+        probe_revision_parts.append(f"x-version:{probe_headers['x-version']}")
+    if probe_headers.get("etag"):
+        probe_revision_parts.append(f"etag:{probe_headers['etag']}")
+    probe_revision_parts.append(f"sha256:{probe_sha256}")
+    probe_revision = "|".join(probe_revision_parts)
     source_probe = {
         "path": probe_path,
         "sourceVersion": probe_headers.get("x-version"),
