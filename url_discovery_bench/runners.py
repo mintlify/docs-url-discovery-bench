@@ -38,7 +38,7 @@ def run_claude(prompt: str, opts: AgentRunOpts) -> AgentResult:
         "--verbose",
         "--allowedTools", "Bash(curl:*)",
         "--disallowedTools", "WebFetch,WebSearch,Task,Read,Write,Edit,Glob,Grep,NotebookEdit,TodoWrite",
-        "--strict-mcp-config", "--mcp-config", "{}",
+        "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
     ]
     if opts.max_turns:
         args += ["--max-turns", str(opts.max_turns)]
