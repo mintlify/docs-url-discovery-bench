@@ -61,6 +61,10 @@ def response_row(metadata: dict, path: str) -> Optional[dict]:
     return None
 
 
+def normalized_headers(headers: Optional[dict]) -> dict:
+    return {key.lower(): value for key, value in (headers or {}).items()}
+
+
 def git_commit() -> str:
     result = subprocess.run(
         ["git", "rev-parse", "HEAD"], capture_output=True, text=True, timeout=30
@@ -95,6 +99,26 @@ def capture_site(
     all_pages = set()
     child_scopes = set()
 
+    probe_path = expected_paths(site["tasks"][0], site)[0]
+    probe_response = fetch_live(site["target"], "md", probe_path)
+    if probe_response.status != 200:
+        raise RuntimeError(f"{site['name']} source probe returned {probe_response.status}")
+    probe_text = body_text(probe_response.body)
+    probe_headers = normalized_headers(probe_response.headers)
+    probe_sha256 = hashlib.sha256(probe_text.encode("utf-8")).hexdigest()
+    probe_revision = (
+        probe_headers.get("x-version")
+        or probe_headers.get("etag")
+        or f"sha256:{probe_sha256}"
+    )
+    source_probe = {
+        "path": probe_path,
+        "sourceVersion": probe_headers.get("x-version"),
+        "etag": probe_headers.get("etag"),
+        "sha256": probe_sha256,
+        "revisionIdentity": probe_revision,
+    }
+
     while queue:
         path = queue.pop(0)
         if path in seen:
@@ -104,9 +128,7 @@ def capture_site(
         if response.status != 200:
             raise RuntimeError(f"{site['name']} {path} returned {response.status}")
         text = body_text(response.body)
-        response_headers = {
-            key.lower(): value for key, value in (response.headers or {}).items()
-        }
+        response_headers = normalized_headers(response.headers)
         write_snapshot(str(bundle_dir), "md", path, response)
         response_rows.append(
             {
@@ -177,6 +199,14 @@ def capture_site(
                     f"source deployment changed between v1 and v2: "
                     f"{v1_version} != {v2_version}"
                 )
+            v1_probe_revision = v1_metadata.get("sourceProbe", {}).get(
+                "revisionIdentity"
+            )
+            if v1_probe_revision != probe_revision:
+                validation_errors.append(
+                    f"source probe changed between v1 and v2: "
+                    f"{v1_probe_revision} != {probe_revision}"
+                )
     if variant == "v2" and site.get("evaluationRole") == "regression-baseline":
         v1_metadata_path = output_dir / snapshot_id / site["name"] / "v1" / "metadata.json"
         if not v1_metadata_path.exists():
@@ -198,6 +228,7 @@ def capture_site(
         "benchmarkCommit": benchmark_commit,
         "benchmarkDirty": benchmark_dirty,
         "expectedFeatureFlagState": "disabled" if variant == "v1" else "enabled",
+        "sourceProbe": source_probe,
         "site": site["name"],
         "target": site["target"],
         "basePath": site["basePath"],
