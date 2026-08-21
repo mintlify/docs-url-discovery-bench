@@ -54,6 +54,13 @@ def response_sha256(metadata: dict, path: str) -> Optional[str]:
     return None
 
 
+def response_row(metadata: dict, path: str) -> Optional[dict]:
+    for response in metadata.get("responses", []):
+        if response.get("path") == path:
+            return response
+    return None
+
+
 def git_commit() -> str:
     result = subprocess.run(
         ["git", "rev-parse", "HEAD"], capture_output=True, text=True, timeout=30
@@ -97,6 +104,9 @@ def capture_site(
         if response.status != 200:
             raise RuntimeError(f"{site['name']} {path} returned {response.status}")
         text = body_text(response.body)
+        response_headers = {
+            key.lower(): value for key, value in (response.headers or {}).items()
+        }
         write_snapshot(str(bundle_dir), "md", path, response)
         response_rows.append(
             {
@@ -104,6 +114,9 @@ def capture_site(
                 "contentType": response.content_type,
                 "bytes": len(text.encode("utf-8")),
                 "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                "sourceVersion": response_headers.get("x-version"),
+                "clientVersion": response_headers.get("x-mintlify-client-version"),
+                "etag": response_headers.get("etag"),
             }
         )
 
@@ -149,6 +162,21 @@ def capture_site(
     )
     if variant == "v2" and has_omitted_tasks and not child_scopes:
         validation_errors.append("v2 captured no generated child scopes for an omitted-page site")
+    if variant == "v2":
+        v1_metadata_path = output_dir / snapshot_id / site["name"] / "v1" / "metadata.json"
+        if not v1_metadata_path.exists():
+            validation_errors.append("v2 capture requires a paired v1 capture first")
+        else:
+            v1_metadata = json.loads(v1_metadata_path.read_text(encoding="utf-8"))
+            v1_root = response_row(v1_metadata, root_path)
+            v2_root = response_row({"responses": response_rows}, root_path)
+            v1_version = v1_root.get("sourceVersion") if v1_root else None
+            v2_version = v2_root.get("sourceVersion") if v2_root else None
+            if v1_version and v2_version and v1_version != v2_version:
+                validation_errors.append(
+                    f"source deployment changed between v1 and v2: "
+                    f"{v1_version} != {v2_version}"
+                )
     if variant == "v2" and site.get("evaluationRole") == "regression-baseline":
         v1_metadata_path = output_dir / snapshot_id / site["name"] / "v1" / "metadata.json"
         if not v1_metadata_path.exists():

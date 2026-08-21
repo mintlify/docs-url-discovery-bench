@@ -151,7 +151,8 @@ python analysis/llms-v2.py jobs/llms-v2-production/results.jsonl \
   --json-out jobs/llms-v2-production/launch-gates.json
 ```
 
-Keep the source deployment revision unchanged between the v1 and v2 captures. The capture
+Keep the source deployment revision unchanged between the v1 and v2 captures. When the
+deployment exposes `x-version`, capture enforces that the paired roots use the same value. It
 fails if an omitted-page site produces no child scopes, if an advertised child returns
 anything other than `200`, if the dataset's expected paths do not match the declared v1
 visibility and v2 reachability, or if the small-site v2 root is not byte-equivalent to v1.
