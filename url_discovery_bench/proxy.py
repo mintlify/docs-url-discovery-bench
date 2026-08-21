@@ -9,7 +9,12 @@ from typing import List, Optional
 
 from .snapshot import Upstream, fetch_live, read_snapshot, write_snapshot
 
-MODES = ["html", "md", "md-link", "md-inline"]
+MODES = ["html", "md", "md-link", "md-inline", "md-link-v1", "md-link-v2"]
+
+INDEX_BUNDLE_VARIANTS = {
+    "md-link-v1": "v1",
+    "md-link-v2": "v2",
+}
 
 LLMS_PATH = re.compile(r"/llms(-full)?\.txt(\?.*)?$")
 
@@ -23,6 +28,7 @@ class ProxyConfig:
     rewrite_origins: List[str]
     snapshot_mode: str = "live"
     snapshot_dir: Optional[str] = None
+    index_bundle_dir: Optional[str] = None
 
 
 @dataclass
@@ -64,6 +70,24 @@ def _inline_doc_index(md: str, llms_txt: Optional[str]) -> str:
 
 
 def _fetch_upstream(config: ProxyConfig, path: str) -> Upstream:
+    bundle_variant = INDEX_BUNDLE_VARIANTS.get(config.mode)
+    bare = path.split("?")[0]
+    root_path = config.base_path + "/llms.txt"
+    is_index_path = (
+        bare == root_path
+        or bool(LLMS_PATH.search(bare))
+        or ("/_llms/" in bare and bare.endswith(".md"))
+    )
+    if bundle_variant:
+        if not config.index_bundle_dir:
+            raise RuntimeError(f"{config.mode} requires an index bundle directory")
+        bundle_dir = str(Path(config.index_bundle_dir) / bundle_variant)
+        snap = read_snapshot(bundle_dir, "md", path)
+        if snap:
+            return snap
+        if is_index_path:
+            return Upstream(status=404, content_type="text/plain", body="Not Found")
+
     variant = "html" if config.mode == "html" else "md"
     if config.snapshot_mode == "replay":
         snap = read_snapshot(config.snapshot_dir, variant, path)

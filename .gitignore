@@ -2,6 +2,7 @@ jobs/
 .env
 .DS_Store
 snapshots/
+index-bundles/
 __pycache__/
 *.pyc
 .venv/

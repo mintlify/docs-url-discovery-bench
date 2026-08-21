@@ -82,6 +82,15 @@ def main() -> None:
                 p = to_path(m.group(1))
                 if p:
                     canonical.add(p)
+        for task in site["tasks"]:
+            expected = task.get("expected")
+            values = expected if isinstance(expected, list) else [expected]
+            for value in values:
+                if not isinstance(value, str):
+                    continue
+                p = to_path(value)
+                if p:
+                    canonical.add(p)
 
         work = [
             ("md", llms_path),
