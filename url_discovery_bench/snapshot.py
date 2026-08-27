@@ -6,7 +6,7 @@ import os
 import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional, Union
+from typing import Dict, Optional, Union
 
 import requests
 
@@ -21,6 +21,7 @@ class Upstream:
     body: Union[str, bytes]
     location: Optional[str] = None
     snapshot_miss: bool = False
+    headers: Optional[Dict[str, str]] = None
 
 
 def snapshot_file_path(dir: str, variant: Variant, path: str) -> Path:
@@ -87,11 +88,22 @@ def fetch_live(target: str, variant: Variant, path: str) -> Upstream:
             content_type="text/plain",
             body="",
             location=res.headers.get("location", ""),
+            headers=dict(res.headers),
         )
     content_type = res.headers.get("content-type", "application/octet-stream")
     if not _is_text(content_type):
-        return Upstream(status=res.status_code, content_type=content_type, body=res.content)
-    return Upstream(status=res.status_code, content_type=content_type, body=res.text)
+        return Upstream(
+            status=res.status_code,
+            content_type=content_type,
+            body=res.content,
+            headers=dict(res.headers),
+        )
+    return Upstream(
+        status=res.status_code,
+        content_type=content_type,
+        body=res.text,
+        headers=dict(res.headers),
+    )
 
 
 def _is_text(content_type: str) -> bool:

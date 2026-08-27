@@ -109,6 +109,57 @@ declares (llms.txt + sitemap, both variants) into `snapshots/`. Three proxy mode
 
 Snapshots (~3 GB) and transcripts are gitignored; re-crawl with `python -m url_discovery_bench.snapshot_crawl`.
 
+## Paired llms.txt v1 versus v2 evaluation
+
+The `md-link-v1` and `md-link-v2` arms compare captured index trees while replaying the
+same frozen markdown pages. This is intentionally a per-site canary workflow: the v2 flag
+does not need to be enabled for the full benchmark cohort at once.
+
+Each task in the v2 dataset declares `legacyVisibility` as `visible` or `omitted`. Capture
+validates that classification against v1 and verifies that every expected page is reachable
+by walking the captured v2 tree.
+
+The initial cohort is Mintlify, Infisical, Algolia, ActiveViam, and HubSpot. Mintlify is a
+small-site regression baseline with ten legacy-visible questions because its complete index
+currently fits; the other four sites each have five visible and five omitted questions. This
+keeps the small-site compatibility check without inventing omitted Mintlify pages that do not
+exist. The full paired run is 50 questions x 2 arms x 2 agents x 3 attempts = 600 attempts.
+
+For a snapshot ID such as `2026-08-21-production`:
+
+```bash
+# 1. With v2 disabled, capture the legacy roots and freeze the shared page content.
+python capture-indexes.py --dataset dataset/llms-v2.json --variant v1 \
+  --snapshot-id 2026-08-21-production
+python -m url_discovery_bench.snapshot_crawl --dataset dataset/llms-v2.json \
+  --dir snapshots/2026-08-21-production --snapshot-id 2026-08-21-production
+
+# 2. Enable v2 for one canary subdomain, retrigger the same content revision, and capture
+#    its real root plus every advertised /_llms/*.md child. Repeat per canary, then disable.
+python capture-indexes.py --dataset dataset/llms-v2.json --variant v2 \
+  --snapshot-id 2026-08-21-production --sites infisical
+
+# 3. Run both agents against the paired bundles and the same frozen pages.
+python -m url_discovery_bench.run --dataset dataset/llms-v2.json \
+  --arms md-link-v1,md-link-v2 --agents claude,codex --attempts 3 \
+  --snapshot-mode replay --snapshot-dir snapshots/2026-08-21-production \
+  --snapshot-id 2026-08-21-production \
+  --index-bundle-dir index-bundles/2026-08-21-production --job llms-v2-production
+
+# 4. Apply the ENG-10772 accuracy, 404, fetch, token, and wall-time launch gates.
+python analysis/llms-v2.py jobs/llms-v2-production/results.jsonl \
+  --json-out jobs/llms-v2-production/launch-gates.json
+```
+
+Keep the source deployment revision unchanged between the v1 and v2 captures. Capture pins a
+public page probe using its content hash plus `x-version` or ETag when exposed, and enforces the
+same probe identity for the paired roots. It
+fails if an omitted-page site produces no child scopes, if an advertised child returns
+anything other than `200`, if the dataset's expected paths do not match the declared v1
+visibility and v2 reachability, or if the small-site v2 root is not byte-equivalent to v1.
+Before any agents start, the runner also verifies the bundle metadata and every captured
+index response hash. Snapshot misses, unaudited fetches, and off-proxy answers force `HOLD`.
+
 ## Layout
 
 ```
@@ -121,9 +172,11 @@ url_discovery_bench/report.py         # per-arm aggregate table
 url_discovery_bench/snapshot.py       # snapshot read/write + live fetch
 url_discovery_bench/snapshot_crawl.py # crawl a site's pages into snapshots/
 url_discovery_bench/probe.py          # check whether a site negotiates markdown + serves llms.txt
+capture-indexes.py                    # capture and validate paired v1/v2 index bundles
 analysis/stats.py     # aggregate + site-clustered paired significance (Wilcoxon + paired t); --by-model to group by model
 analysis/multimodel.py # per-model per-arm table across the core + replication runs
 analysis/breakdown_404.py # classify each 404 against the site's real page list (reads <job>/logs)
+analysis/llms-v2.py   # ENG-10772 launch-gate report for paired v1/v2 results
 dataset/              # sites + question -> expected-path ground truth; example.json is a template
 data/full/            # committed core-run artifacts (sonnet-5 + gpt-5.5, record mode): results.jsonl, proxy logs, frozen page inventory
 data/multimodel/      # committed replication results (results.jsonl): opus-4.8, fable-5, gpt-5.6, replay mode

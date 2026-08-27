@@ -1,0 +1,351 @@
+{
+  "sites": [
+    {
+      "name": "mintlify",
+      "target": "https://www.mintlify.com",
+      "basePath": "/docs",
+      "rewriteOrigins": ["https://www.mintlify.com", "https://mintlify.com"],
+      "evaluationRole": "regression-baseline",
+      "tasks": [
+        {
+          "id": "multi-repo",
+          "question": "Our documentation content lives across several separate git repositories, but we want to publish it all as one docs site. Which page explains how to set that up?",
+          "expected": "/docs/deploy/multi-repo",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "personalization",
+          "question": "We want logged-in readers to see content tailored to them, like their own API keys prefilled in the docs. Where is that feature documented?",
+          "expected": "/docs/create/personalization",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "page-visibility",
+          "question": "How do we control which auto-generated API endpoint pages appear in our docs navigation and which stay hidden?",
+          "expected": "/docs/api-playground/managing-page-visibility",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "unlisted-navigation-page",
+          "question": "How can I publish content that remains accessible by its direct URL but does not appear in the sidebar or generated navigation?",
+          "expected": "/docs/organize/hidden-pages",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "platform-migration",
+          "question": "We are moving our docs over from another documentation platform like Docusaurus or GitBook. Which page introduces the available paths for doing that?",
+          "expected": ["/docs/migration", "/docs/migration/index"],
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "preserve-moved-page-links",
+          "question": "We renamed several documentation URLs and need old links to keep working without losing search ranking. Where is the configuration for mapping old locations to new ones?",
+          "expected": "/docs/create/redirects",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "host-at-company-domain",
+          "question": "We want the documentation served from our own hostname or from a path beneath our main website, with DNS and TLS handled correctly. Which setup guide covers this?",
+          "expected": "/docs/customize/custom-domain",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "protect-private-content",
+          "question": "Where can I compare password, OAuth, JWT, and managed login options for protecting either an entire docs site or only selected pages?",
+          "expected": "/docs/deploy/authentication-setup",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "stream-events-to-warehouse",
+          "question": "Our data team wants selected documentation usage events delivered to an S3 bucket in near real time instead of waiting for CSV exports. Where is this configured?",
+          "expected": "/docs/analytics/streaming",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "configuration-property-reference",
+          "question": "Which page lists every site configuration property together with its type, default value, required status, and examples?",
+          "expected": "/docs/organize/settings-reference",
+          "legacyVisibility": "visible"
+        }
+      ]
+    },
+    {
+      "name": "infisical",
+      "target": "https://infisical.com",
+      "basePath": "/docs",
+      "rewriteOrigins": ["https://infisical.com"],
+      "evaluationRole": "oversized",
+      "tasks": [
+        {
+          "id": "organization-resource-layout",
+          "question": "What hierarchy does Infisical recommend for arranging instances, companies, projects, environments, secret paths, certificates, and encryption keys at enterprise scale?",
+          "expected": "/docs/documentation/guides/organization-structure",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "time-limited-resource-access",
+          "question": "We do not want permanent permissions on highly sensitive environments. How can a user or machine identity receive access that automatically expires after a specified duration?",
+          "expected": "/docs/documentation/platform/access-controls/temporary-access",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "external-platform-delegated-access",
+          "question": "How can an external developer platform request consent-based access on behalf of an Infisical user without receiving that user's password or session?",
+          "expected": "/docs/documentation/platform/oauth-applications",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "provision-instance-without-ui",
+          "question": "We need infrastructure-as-code automation to initialize an instance, create its first administrator and organization, and return machine credentials without opening the web interface. Which guide explains this workflow?",
+          "expected": "/docs/self-hosting/guides/automated-bootstrapping",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "connect-aws-with-assumed-role",
+          "question": "Where is the recommended setup for letting Infisical access an AWS account by assuming an IAM role instead of sharing long-lived credentials?",
+          "expected": "/docs/integrations/app-connections/aws",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "api-renew-pki-certificate",
+          "question": "Which API reference shows the POST request for issuing a fresh PKI certificate from an existing one identified by its UUID?",
+          "expected": "/docs/api-reference/endpoints/certificates/renew",
+          "legacyVisibility": "omitted"
+        },
+        {
+          "id": "api-create-github-scan-source",
+          "question": "Which endpoint registers a GitHub repository data source for secret scanning within a specified project?",
+          "expected": "/docs/api-reference/endpoints/secret-scanning/data-sources/github/create",
+          "legacyVisibility": "omitted"
+        },
+        {
+          "id": "api-trigger-parameter-store-sync",
+          "question": "What API call immediately triggers an existing AWS Systems Manager Parameter Store integration to push its current values?",
+          "expected": "/docs/api-reference/endpoints/secret-syncs/aws-parameter-store/sync-secrets",
+          "legacyVisibility": "omitted"
+        },
+        {
+          "id": "api-update-openai-rotation",
+          "question": "Where is the PATCH operation for changing the configuration of an existing OpenAI service-account credential rotation?",
+          "expected": "/docs/api-reference/endpoints/secret-rotations/openai-service-account/update",
+          "legacyVisibility": "omitted"
+        },
+        {
+          "id": "api-list-pki-applications",
+          "question": "Which API reference documents the paginated GET operation for enumerating certificate-management applications?",
+          "expected": "/docs/api-reference/endpoints/pki/applications/configuration/list",
+          "legacyVisibility": "omitted"
+        }
+      ]
+    },
+    {
+      "name": "algolia",
+      "target": "https://www.algolia.com",
+      "basePath": "/doc",
+      "rewriteOrigins": ["https://www.algolia.com", "https://algolia.com"],
+      "classificationRoot": "/doc/llms.txt",
+      "indexEntrypoints": ["/llms.txt", "/doc/llms.txt"],
+      "evaluationRole": "oversized",
+      "tasks": [
+        {
+          "id": "nested-record-fields",
+          "question": "Our products have several kinds of prices and we want fields such as net, gross, and margin grouped beneath one parent field. How should the records be structured?",
+          "expected": "/doc/guides/sending-and-managing-data/prepare-your-data/how-to/creating-and-using-nested-attributes",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "sync-only-changed-records",
+          "question": "After the initial upload, how can we keep an index current by sending only changed or deleted records rather than replacing the whole dataset?",
+          "expected": "/doc/guides/sending-and-managing-data/send-and-update-your-data/how-to/incremental-updates",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "different-ranking-by-category",
+          "question": "We need popularity to influence results differently for books, movies, and other categories while searching one dataset. Which guide explains the recommended ranking design?",
+          "expected": "/doc/guides/managing-results/must-do/custom-ranking/how-to/custom-ranking-per-category",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "order-search-results-by-time",
+          "question": "How can users switch a search experience from the default relevance order to newest-first or oldest-first using replica indices?",
+          "expected": "/doc/guides/managing-results/refine-results/sorting/how-to/sort-an-index-by-date",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "generate-no-code-transform-with-ai",
+          "question": "Instead of configuring a record transformation through a form, can I describe the desired conditions and computed values in plain English and have a configuration generated for me?",
+          "expected": "/doc/guides/sending-and-managing-data/send-and-update-your-data/how-to/ai-assisted-transformations",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "crawler-render-dynamic-pages",
+          "question": "Which crawler setting uses a headless browser for selected JavaScript-heavy URLs, and where can I adjust its default loading timeout?",
+          "expected": "/doc/tools/crawler/apis/configuration/render-java-script",
+          "legacyVisibility": "omitted"
+        },
+        {
+          "id": "combine-autocomplete-source-items",
+          "question": "How can I transform and combine the item collections returned by multiple Autocomplete providers before they are displayed?",
+          "expected": "/doc/ui-libraries/autocomplete/guides/reshaping-sources",
+          "legacyVisibility": "omitted"
+        },
+        {
+          "id": "store-pickup-search-experience",
+          "question": "For Salesforce B2C Commerce, how do we index per-store inventory and add an in-stock-at-this-location filter for online purchase with physical pickup?",
+          "expected": "/doc/integration/salesforce-commerce-cloud-b2c/guides/bopis",
+          "legacyVisibility": "omitted"
+        },
+        {
+          "id": "api-move-user-between-clusters",
+          "question": "Which Search API operation, requiring an administrator key, maps a user identifier to a cluster or transfers it to another cluster?",
+          "expected": "/doc/rest-api/search/assign-user-id",
+          "legacyVisibility": "omitted"
+        },
+        {
+          "id": "filter-numeric-comparisons",
+          "question": "Which query parameter filters records using numeric equality, inequality, and range expressions, including combinations of AND and OR conditions?",
+          "expected": "/doc/api-reference/api-parameters/numericFilters",
+          "legacyVisibility": "omitted"
+        }
+      ]
+    },
+    {
+      "name": "activeviam",
+      "target": "https://docs.activeviam.com",
+      "basePath": "",
+      "rewriteOrigins": ["https://docs.activeviam.com"],
+      "evaluationRole": "oversized",
+      "tasks": [
+        {
+          "id": "query-external-database-in-place",
+          "question": "We have a large Snowflake or BigQuery dataset and do not want to copy it into an in-memory store. Which page explains querying it directly, including refresh and time-travel considerations?",
+          "expected": "/concepts/load-data/DirectQuery",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "diagnose-slow-atoti-query",
+          "question": "Where can I inspect execution steps, dependencies, timings, result sizes, and retrieval methods to find the bottleneck in a slow analytical request?",
+          "expected": "/concepts/performance/query-plan",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "configure-bedrock-python-provider",
+          "question": "How do I configure Amazon's managed foundation-model service as the language-model provider in an Atoti Intelligence Python project?",
+          "expected": "/atoti-intelligence/6.2/developer-guide/enable-ai-tools/llm/amazon-bedrock-python",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "connect-claude-to-atoti-tools",
+          "question": "Which guide shows how to add the Atoti tool server to Claude Desktop, including browser-based OAuth or the older passkey configuration?",
+          "expected": "/atoti-intelligence/6.2/developer-guide/mcp-server/setup/connect-with-claude",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "compare-snapshots-with-branches",
+          "question": "How does Atoti represent data at different points in time using epochs and branches, and how does that differ when the data remains in an external database?",
+          "expected": "/concepts/versions/versions",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "python-run-mdx-query",
+          "question": "Which Python SDK method executes an MDX string from a session and optionally returns an explanation of the query?",
+          "expected": "/engine/python-sdk/6.2/api/atoti.Session.query_mdx",
+          "legacyVisibility": "omitted"
+        },
+        {
+          "id": "rest-move-many-content-entries",
+          "question": "Which bulk REST operation attempts to move or rename an entire set of content entries atomically and creates missing destination directories?",
+          "expected": "/engine/rest/6.2.0/bulk-rest-api/a-specialized-version-of-the-post-method-that-tries-to-move-atomically-all-the-given-entries-1",
+          "legacyVisibility": "omitted"
+        },
+        {
+          "id": "use-common-risk-interchange-input",
+          "question": "For the FRTB solution, where is the alternative file format for loading sensitivities documented, along with its limitations compared with the native inputs?",
+          "expected": "/solutions/frtb/6.0/input-files/crif/index",
+          "legacyVisibility": "omitted"
+        },
+        {
+          "id": "upload-csv-what-if-scenario",
+          "question": "How can an Atoti Market Risk dashboard create or append a simulation scenario by importing CSV data into the cube?",
+          "expected": "/solutions/market-risk/6.0/what-if/file-upload",
+          "legacyVisibility": "omitted"
+        },
+        {
+          "id": "four-ui-investigation-techniques",
+          "question": "Which tutorial demonstrates filtering, drilling down, drilling through, and opening investigations as four different ways to explore dashboard data?",
+          "expected": "/data-visualization/atoti-ui/5.2/user-guide/analyze-data/ways-to-investigate",
+          "legacyVisibility": "omitted"
+        }
+      ]
+    },
+    {
+      "name": "hubspot",
+      "target": "https://developers.hubspot.com",
+      "basePath": "/docs",
+      "rewriteOrigins": ["https://developers.hubspot.com"],
+      "evaluationRole": "oversized",
+      "tasks": [
+        {
+          "id": "api-access-with-service-key",
+          "question": "For a simple account integration, can I call HubSpot REST endpoints directly with a scoped credential that can be rotated, without first using the CLI or full app tooling?",
+          "expected": "/docs/apps/developer-platform/build-apps/authentication/account-service-keys",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "verify-incoming-hubspot-signature",
+          "question": "How should my backend use the headers and request fields on an incoming call to confirm that it genuinely originated from HubSpot?",
+          "expected": "/docs/apps/developer-platform/build-apps/authentication/request-validation",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "upgrade-app-to-2026-platform",
+          "question": "Which guide walks an existing project-based or legacy app onto the 2026.03 developer platform with support for static-auth serverless functions?",
+          "expected": "/docs/apps/developer-platform/build-apps/migrate-an-app/migrate-to-the-latest-platform-version",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "authenticate-ai-tool-server",
+          "question": "Where is the setup for letting an app authenticate AI clients to HubSpot's remote tool server so they can interact with the APIs?",
+          "expected": "/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "reuse-code-across-ui-extensions",
+          "question": "We have app cards, settings screens, app pages, and serverless functions that need the same utilities. How can npm's monorepo feature be used to share that code?",
+          "expected": "/docs/apps/developer-platform/add-features/ui-extensions/tools/code-sharing-with-npm-workspaces",
+          "legacyVisibility": "visible"
+        },
+        {
+          "id": "api-export-view-or-list-records",
+          "question": "Where does the CRM API explain exporting account records from a saved view or list and the scope required to do it?",
+          "expected": "/docs/api-reference/latest/crm/exports/guide",
+          "legacyVisibility": "omitted"
+        },
+        {
+          "id": "api-begin-crm-file-import",
+          "question": "Which endpoint starts a new CRM data ingestion job from uploaded files and an import request definition?",
+          "expected": "/docs/api-reference/latest/crm/imports/create-import",
+          "legacyVisibility": "omitted"
+        },
+        {
+          "id": "api-fetch-one-contact",
+          "question": "Where is the operation for reading a single person's CRM record by identifier, with optional requested fields and associations?",
+          "expected": "/docs/api-reference/latest/crm/objects/contacts/get-contact",
+          "legacyVisibility": "omitted"
+        },
+        {
+          "id": "api-send-email-and-poll-status",
+          "question": "Which marketing endpoint sends a transactional message asynchronously and returns an identifier that can be polled for delivery status?",
+          "expected": "/docs/api-reference/latest/marketing/transactional-emails/create-transactional-email",
+          "legacyVisibility": "omitted"
+        },
+        {
+          "id": "api-read-property-rules",
+          "question": "Which CRM operation retrieves the rules enforced on a field when given its object type and field name?",
+          "expected": "/docs/api-reference/latest/crm/property-validations/get-property-validation",
+          "legacyVisibility": "omitted"
+        }
+      ]
+    }
+  ]
+}
